@@ -48,6 +48,7 @@ import com.metrolist.shared.ui.player.QueueEvent
 import com.metrolist.shared.ui.player.QueueScreen
 import com.metrolist.shared.ui.player.QueueScreenState
 import com.metrolist.shared.ui.player.QueueTrack
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.utils.formatQueueDuration
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -177,7 +178,7 @@ internal fun DesktopQueueContent(
 
     Surface(
         modifier = modifier.fillMaxHeight(),
-        shape = RoundedCornerShape(16.dp),
+        shape = scaledRoundedCornerShape(16.dp),
         color = colorScheme.surface,
         tonalElevation = 1.dp,
     ) {

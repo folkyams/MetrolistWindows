@@ -67,6 +67,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.player.PlayerGradientBackground
 import com.metrolist.shared.ui.theme.getGradientColors
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.utils.ArtworkBlurStyle
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -143,7 +144,7 @@ internal fun DesktopLyricsContent(
 
     Surface(
         modifier = modifier.fillMaxHeight(),
-        shape = RoundedCornerShape(16.dp),
+        shape = scaledRoundedCornerShape(16.dp),
         color =
             if (isImmersiveBg) {
                 if (isLightLiquidBg) {
@@ -177,7 +178,7 @@ internal fun DesktopLyricsContent(
                 var showLyricsMenu by remember { mutableStateOf(false) }
                 Surface(
                     color = headerBg,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = scaledRoundedCornerShape(16.dp),
                     tonalElevation = if (isImmersiveBg) 0.dp else 2.dp,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
                 ) {

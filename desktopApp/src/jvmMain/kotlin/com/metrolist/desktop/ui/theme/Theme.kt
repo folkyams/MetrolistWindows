@@ -22,6 +22,7 @@ import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.theme.MetrolistTypography
 import com.metrolist.shared.ui.theme.currentAppLocaleList
+import com.metrolist.shared.ui.theme.scaledMetrolistShapes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.metrolist.shared.ui.theme.MetrolistTheme as SharedMetrolistTheme
@@ -94,7 +95,7 @@ fun MetrolistTheme(
     ) {
         MaterialExpressiveTheme(
             colorScheme = MaterialTheme.colorScheme,
-            shapes = MaterialTheme.shapes,
+            shapes = scaledMetrolistShapes(),
             typography = AppTypography(),
             motionScheme = MotionScheme.expressive(),
             content = content,

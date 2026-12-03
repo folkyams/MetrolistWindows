@@ -3,13 +3,16 @@
 package com.metrolist.shared.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,10 +44,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.album
 import com.metrolist.shared.generated.resources.album_order_original
 import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.model.AlbumItem
@@ -56,8 +61,10 @@ import com.metrolist.shared.model.indexOfPlaylistOccurrence
 import com.metrolist.shared.model.sortedForPlaylist
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.AlbumHeader
+import com.metrolist.shared.ui.components.AlbumHeaderArtwork
 import com.metrolist.shared.ui.components.CollectionHeaderHorizontalPadding
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
+import com.metrolist.shared.ui.components.ExpandableText
 import com.metrolist.shared.ui.components.GroupedListItem
 import com.metrolist.shared.ui.components.InlineSearchRow
 import com.metrolist.shared.ui.components.LazyListScrollbar
@@ -65,8 +72,17 @@ import com.metrolist.shared.ui.components.OtherVersionItem
 import com.metrolist.shared.ui.components.PlaylistHeaderActions
 import com.metrolist.shared.ui.components.PlaylistOrderControls
 import com.metrolist.shared.ui.components.SongListItem
+import com.metrolist.shared.ui.components.SpotubeCollectionHeroHeader
+import com.metrolist.shared.ui.components.SpotubeContentMaxWidth
+import com.metrolist.shared.ui.components.SpotubeHeaderActionRow
+import com.metrolist.shared.ui.components.SpotubeHeroBackdropGradient
+import com.metrolist.shared.ui.components.SpotubeHorizontalPadding
+import com.metrolist.shared.ui.components.SpotubeTrackRow
+import com.metrolist.shared.ui.components.SpotubeTrackTableHeader
+import com.metrolist.shared.ui.components.albumMetadataText
 import com.metrolist.shared.ui.components.mediumCollectionArtworkSize
 import com.metrolist.shared.ui.components.rememberItemPlayback
+import com.metrolist.shared.ui.menu.artistLinksText
 import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.AdaptivePanes
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
@@ -76,6 +92,7 @@ import com.metrolist.shared.ui.navigation.rememberHingeSplitState
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
+import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.ui.utils.forLazyRow
 import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -195,7 +212,10 @@ fun AlbumContent(
         derivedStateOf { activeListState.firstVisibleItemIndex > headerIndex || titleBottom <= listTop }
     }
 
-    Box(modifier.fillMaxSize()) {
+    SpotubeHeroBackdropGradient(
+        artworkUrl = album.thumbnail.takeIf { isDesktop },
+        modifier = modifier.fillMaxSize(),
+    ) {
         // The header row shows its own title, so the top bar hides the collapsed one beside it.
         var twoPane by remember { mutableStateOf(false) }
         val hingeSplit = rememberHingeSplitState()
@@ -224,7 +244,7 @@ fun AlbumContent(
             selectionControls = selectionControls.takeIf { selectionActive },
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize().then(hingeSplit.modifier), contentAlignment = Alignment.TopCenter) {
-                val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED || hingeSplit.splitsPanes
+                val isWide = !isDesktop && (maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED || hingeSplit.splitsPanes)
                 SideEffect { twoPane = isWide }
                 val isMedium = maxWidth.widthBreakpoint == AdaptiveWidthBreakpoint.MEDIUM
                 LaunchedEffect(effectiveQuery.isNotBlank(), isWide) {
@@ -264,7 +284,237 @@ fun AlbumContent(
                         null
                     }
 
-                if (isWide) {
+                if (isDesktop) {
+                    val isCompactSpotube = maxWidth < 620.dp
+                    val heroArtworkSize = if (maxWidth >= 900.dp) 212.dp else 176.dp
+                    val spotubeWidthModifier = Modifier.widthIn(max = SpotubeContentMaxWidth).fillMaxWidth()
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        DragScrollableColumn(
+                            state = activeListState,
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .onGloballyPositioned { listTop = it.positionInWindow().y }
+                                    .desktopArrowScroll(activeListState),
+                            contentPadding = contentPadding,
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            if (header != null) {
+                                item(key = "custom_header") {
+                                    Box(spotubeWidthModifier.padding(horizontal = SpotubeHorizontalPadding)) {
+                                        header()
+                                    }
+                                }
+                            }
+
+                            item(key = "header") {
+                                Box(spotubeWidthModifier) {
+                                    SpotubeCollectionHeroHeader(
+                                        eyebrow = album.type ?: stringResource(Res.string.album),
+                                        title = album.title,
+                                        isCompactWidth = isCompactSpotube,
+                                        artworkSize = heroArtworkSize,
+                                        modifier = Modifier.onSecondaryClick(onMoreOptions),
+                                        titleModifier =
+                                            Modifier.onGloballyPositioned {
+                                                titleBottom = it.positionInWindow().y + it.size.height
+                                            },
+                                        artwork = { artworkModifier, cornerRadius ->
+                                            AlbumHeaderArtwork(album, artworkModifier, cornerRadius)
+                                        },
+                                        subtitleContent = {
+                                            Text(
+                                                text = artistLinksText(album.artists, onArtistClick) ?: AnnotatedString(""),
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Spacer(Modifier.height(4.dp))
+                                            Text(
+                                                text = albumMetadataText(album, songs),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            AnimatedVisibility(
+                                                visible = !description.isNullOrBlank(),
+                                                enter =
+                                                    expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                                                        fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                                                exit =
+                                                    shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                                                        fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+                                            ) {
+                                                Column {
+                                                    Spacer(Modifier.height(8.dp))
+                                                    ExpandableText(
+                                                        text = description.orEmpty(),
+                                                        collapsedMaxLines = 2,
+                                                        showMoreText = text.showMore,
+                                                        showLessText = text.showLess,
+                                                    )
+                                                }
+                                            }
+                                        },
+                                        actions =
+                                            if (showPlayback || onFavorite != null) {
+                                                {
+                                                    SpotubeHeaderActionRow(
+                                                        onPlayAll = { onPlayAll(displayedSongs) },
+                                                        onShuffle = { onShuffle(displayedSongs) },
+                                                        playLabel = text.play,
+                                                        shuffleLabel = text.shuffle,
+                                                        showPlayback = showPlayback,
+                                                        isFavorite = isFavorite,
+                                                        onFavorite = onFavorite,
+                                                    )
+                                                }
+                                            } else {
+                                                null
+                                            },
+                                    )
+                                }
+                            }
+
+                            if (sortAvailable || searchAvailable) {
+                                item(key = "order_controls") {
+                                    Box(spotubeWidthModifier.padding(horizontal = SpotubeHorizontalPadding)) {
+                                        InlineSearchRow(
+                                            isSearchOpen = isSearchOpen,
+                                            query = effectiveQuery,
+                                            onQueryChange = updateQuery,
+                                            onClose = toggleSearch,
+                                            onSearchToggle = toggleSearch.takeIf { searchAvailable },
+                                        ) {
+                                            if (sortAvailable) {
+                                                PlaylistOrderControls(
+                                                    text = orderText,
+                                                    sort = sort,
+                                                    sortDirection = sortDirection,
+                                                    reorderMode = false,
+                                                    canReorder = false,
+                                                    onSortChange = { sort = it },
+                                                    onSortDirectionChange = { sortDirection = it },
+                                                    onReorderModeChange = {},
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (displayedSongs.isEmpty() && effectiveQuery.isNotBlank()) {
+                                item(key = "search_no_results") {
+                                    Box(
+                                        modifier = spotubeWidthModifier.padding(vertical = 32.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(
+                                            text = stringResource(Res.string.search_no_results),
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            } else {
+                                if (displayedSongs.isNotEmpty()) {
+                                    item(key = "table_header") {
+                                        Box(spotubeWidthModifier) {
+                                            SpotubeTrackTableHeader(showAlbumColumn = false)
+                                        }
+                                    }
+                                }
+                                itemsIndexed(displayedSongs, key = {
+                                    index,
+                                    song,
+                                    ->
+                                    "${song.id}_$index"
+                                }, contentType = { _, _ -> "song" }) { index, song ->
+                                    val playback by rememberItemPlayback(song.id, currentSongIdState, isPlayingState)
+                                    Box(spotubeWidthModifier.padding(horizontal = SpotubeHorizontalPadding)) {
+                                        trackContainer(song) {
+                                            SpotubeTrackRow(
+                                                song = song,
+                                                index = index,
+                                                isCurrent = playback.isCurrent,
+                                                isPlaying = playback.isPlaying,
+                                                isSelected = isTrackSelected(song),
+                                                isDownloaded = song.id in downloadedSongIds,
+                                                onClick = {
+                                                    onTrackClick(
+                                                        song,
+                                                        sortedSongs,
+                                                        sortedSongs.indexOfPlaylistOccurrence(song),
+                                                    )
+                                                },
+                                                onShowMenu = { onTrackMenuClick(song) },
+                                                onArtistClick = onArtistClick,
+                                                onLongClick = onTrackLongClick?.let { { it(song, displayedSongs) } },
+                                                trailingContent = trackTrailingContent?.let { { it(song, index) } },
+                                                showThumbnail = false,
+                                                showAlbumColumn = false,
+                                                clickableMetadata = true,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (paginationContent != null) {
+                                item(key = "pagination") {
+                                    Box(spotubeWidthModifier.padding(horizontal = SpotubeHorizontalPadding)) {
+                                        paginationContent()
+                                    }
+                                }
+                            }
+                            if (otherVersions.isNotEmpty() && effectiveQuery.isBlank()) {
+                                item(key = "other_versions_title") {
+                                    Box(spotubeWidthModifier) {
+                                        Text(
+                                            text = text.otherVersions,
+                                            style = MaterialTheme.typography.titleLargeEmphasized,
+                                            modifier = Modifier.padding(horizontal = SpotubeHorizontalPadding, vertical = 16.dp),
+                                        )
+                                    }
+                                }
+
+                                item(key = "other_versions_list") {
+                                    Box(spotubeWidthModifier) {
+                                        val otherRowState = rememberLazyListState()
+                                        val otherRowFling = rememberGalleryFlingBehavior()
+                                        LazyRow(
+                                            state = otherRowState,
+                                            flingBehavior = otherRowFling.forLazyRow(),
+                                            contentPadding = PaddingValues(horizontal = SpotubeHorizontalPadding),
+                                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                            modifier = Modifier.fillMaxWidth().carouselScroll(otherRowState, otherRowFling),
+                                        ) {
+                                            items(otherVersions, key = { it.id }, contentType = { "album" }) { other ->
+                                                OtherVersionItem(
+                                                    album = other,
+                                                    sourceAlbumId = album.id,
+                                                    onClick = { token ->
+                                                        onAlbumArtworkClick?.invoke(other.id, token) ?: onAlbumClick(other.id)
+                                                    },
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            item {
+                                Spacer(if (isSearchOpen) Modifier.fillParentMaxHeight() else Modifier.height(32.dp))
+                            }
+                        }
+                        LazyListScrollbar(
+                            state = activeListState,
+                            modifier = Modifier.align(Alignment.CenterEnd).padding(contentPadding),
+                        )
+                    }
+                } else if (isWide) {
                     Box(
                         modifier =
                             Modifier

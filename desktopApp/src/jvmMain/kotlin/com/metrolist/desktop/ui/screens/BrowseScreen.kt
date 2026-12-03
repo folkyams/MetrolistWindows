@@ -48,6 +48,7 @@ import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.screens.BrowseContent
+import com.metrolist.shared.ui.theme.adaptiveButtonShapes
 import com.metrolist.shared.viewmodels.BrowseViewModel
 import org.jetbrains.compose.resources.stringResource
 
@@ -126,12 +127,12 @@ fun BrowseScreen(
                             Button(
                                 onClick = { songs.firstOrNull()?.let { PlayerState.playTrack(it, songs) } },
                                 modifier = Modifier.weight(1f),
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = adaptiveButtonShapes(),
                             ) { Text(stringResource(Res.string.play)) }
                             FilledTonalButton(
                                 onClick = { PlayerState.shuffleQueue(songs) },
                                 modifier = Modifier.weight(1f),
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = adaptiveButtonShapes(),
                             ) { Text(stringResource(Res.string.shuffle)) }
                         }
                     }

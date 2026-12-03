@@ -1,0 +1,246 @@
+name: Windows Release
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - 'fastlane/**'
+      - '.github/upstream-backend-sync-sha'
+    tags:
+      - 'v*'
+  release:
+    types: [published, created]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') && github.event_name != 'release' }}
+
+jobs:
+  prepare:
+    name: Resolve Windows release metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Resolve version and release tag
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          app_version="$(sed -n 's/^appVersion=//p' gradle.properties | tr -d '[:space:]')"
+          test -n "$app_version" || { echo "Missing appVersion in gradle.properties" >&2; exit 1; }
+
+          if [[ "${{ github.event_name }}" == "release" ]]; then
+            release_tag="${{ github.event.release.tag_name }}"
+          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            release_tag="${{ github.ref_name }}"
+          else
+            release_tag="v${app_version}"
+          fi
+
+          echo "version=$app_version" >> "$GITHUB_OUTPUT"
+          echo "release_tag=$release_tag" >> "$GITHUB_OUTPUT"
+
+  package-windows:
+    name: Windows x64 Portable
+    needs: prepare
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      PACKAGE_ZIP: dist/Metrolist-Desktop-windows.zip
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Prepare desktop FFmpeg
+        uses: ./.github/actions/desktop-ffmpeg
+        with:
+          platform: windows-x86_64
+
+      - name: Prepare CI Gradle
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: desktop-windows
+          java-distribution: temurin
+          persist-configuration-cache: 'false'
+
+      - name: Generate installer icons
+        uses: ./.github/actions/generate-icons
+
+      - name: Set up .NET 10 SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: metro-wv2-helper/global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('metro-wv2-helper/global.json', 'metro-wv2-helper/**/*.csproj') }}
+
+      - name: Build Windows login helper
+        shell: pwsh
+        working-directory: metro-wv2-helper
+        run: |
+          dotnet run --project tests/LoginCompletion.Tests.csproj --configuration Release
+          if ($LASTEXITCODE -ne 0) { throw "Windows login helper tests failed with exit code $LASTEXITCODE" }
+          $output = "../desktopApp/src/desktopMain/resources/windows"
+          dotnet publish "metro-wv2-helper.csproj" --configuration Release --runtime win-x64 --self-contained true --output $output -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=true
+          if ($LASTEXITCODE -ne 0) { throw "Windows login helper build failed with exit code $LASTEXITCODE" }
+          $helper = Join-Path $output "metro-wv2-helper.exe"
+          if (-not (Test-Path $helper -PathType Leaf)) { throw "Windows login helper was not produced at $helper" }
+
+      - name: Build Windows portable package
+        shell: bash
+        env:
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+          LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
+          LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+        run: |
+          set -euo pipefail
+          rm -f "$PACKAGE_ZIP" dist/Metrolist-Desktop-Windows.zip
+          ./gradlew :desktopApp:jvmTest :desktopApp:assembleWindowsRelease \
+            -Pmetrolist.debug=false \
+            -Pmetrolist.verifyPackaging=true \
+            -Pmetrolist.desktop.arch=x86_64 \
+            --no-daemon \
+            --no-configuration-cache
+          mv dist/Metrolist-Desktop-Windows.zip "$PACKAGE_ZIP"
+
+      - name: Print failed desktop tests
+        if: failure()
+        shell: bash
+        run: |
+          shopt -s nullglob
+          for report in desktopApp/build/test-results/jvmTest/*.xml; do
+            if grep -q '<failure' "$report"; then
+              sed -n '/<testcase/,/<\/testcase>/p' "$report" | head -c 20000 || true
+            fi
+          done
+          exit 0
+
+      - name: Verify Windows portable package
+        shell: pwsh
+        run: |
+          $archive = $env:PACKAGE_ZIP
+          if (-not (Test-Path $archive)) { throw "Missing $archive" }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $archive))
+          try {
+            $manifest = $zip.Entries | Where-Object FullName -eq "install-manifest.json"
+            $launcher = $zip.Entries | Where-Object FullName -eq "Metrolist.exe"
+            $helper = @($zip.Entries | Where-Object { $_.FullName -match '(^|/)resources/(windows/)?metro-wv2-helper\.exe$' })
+            $helperChecksum = @($zip.Entries | Where-Object { $_.FullName -match '(^|/)resources/(windows/)?metro-wv2-helper\.exe\.sha256$' })
+            if ($null -eq $manifest) { throw "Portable ZIP is missing install-manifest.json" }
+            if ($null -eq $launcher) { throw "Portable ZIP is missing Metrolist.exe" }
+            if ($helper.Count -ne 1) { throw "Portable ZIP must contain exactly one Windows login helper, found $($helper.Count)" }
+            if ($helperChecksum.Count -ne 1) { throw "Portable ZIP must contain exactly one Windows login helper checksum, found $($helperChecksum.Count)" }
+            $jvm = $zip.Entries | Where-Object { $_.FullName -match '(^|/)runtime/bin/server/jvm\.dll$' }
+            if ($null -eq $jvm) { throw "Portable ZIP is missing the Java runtime" }
+            foreach ($entry in @($launcher, $jvm, $helper[0])) {
+              $stream = $entry.Open()
+              try {
+                $bytes = New-Object byte[] 4096
+                $null = $stream.Read($bytes, 0, $bytes.Length)
+                $offset = [BitConverter]::ToInt32($bytes, 0x3C)
+                $machine = [BitConverter]::ToUInt16($bytes, $offset + 4).ToString("X4")
+              } finally {
+                $stream.Dispose()
+              }
+              if ($machine -ne "8664") { throw "$($entry.FullName) targets machine $machine, expected 8664" }
+            }
+          } finally {
+            $zip.Dispose()
+          }
+
+      - name: Upload Windows portable artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: windows-portable
+          path: ${{ env.PACKAGE_ZIP }}
+          if-no-files-found: error
+          retention-days: 4
+
+  windows-manager:
+    name: Build Windows Installer
+    needs: [prepare, package-windows]
+    uses: ./.github/workflows/reusable-windows-manager.yml
+    permissions:
+      contents: read
+    with:
+      version: ${{ needs.prepare.outputs.version }}
+      release-tag: ${{ needs.prepare.outputs.release_tag }}
+      repository-owner: ${{ github.repository_owner }}
+      repository-name: ${{ github.event.repository.name }}
+      portable-artifact: windows-portable
+      run-verification: true
+
+  publish-release:
+    name: Publish Windows Release
+    needs: [prepare, package-windows, windows-manager]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download portable ZIP
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: windows-portable
+          path: release-assets
+
+      - name: Download Windows installer
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-windows-manager
+          path: release-assets
+
+      - name: Checksum and publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_VERSION: ${{ needs.prepare.outputs.version }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          installer="release-assets/metrolist-installer-windows-x64-${APP_VERSION}.exe"
+          portable="release-assets/Metrolist-Desktop-windows.zip"
+          test -s "$installer" || { echo "Missing installer: $installer" >&2; exit 1; }
+          test -s "$portable" || { echo "Missing portable ZIP: $portable" >&2; exit 1; }
+
+          (
+            cd release-assets
+            sha256sum -- * > SHA256SUMS
+          )
+
+          notes="Metrolist Windows ${APP_VERSION} (commit ${GITHUB_SHA:0:7})."
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" release-assets/* --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "Metrolist Windows ${APP_VERSION}" \
+              --notes "$notes" \
+              --draft=false
+          else
+            gh release create "$RELEASE_TAG" release-assets/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Metrolist Windows ${APP_VERSION}" \
+              --notes "$notes"
+          fi

@@ -138,6 +138,25 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 description = stringResource(Res.string.ui_enhancements_description),
                 checked = settings.uiEnhancements,
             ) { settings.uiEnhancements = it }
+            if (host.platform == SettingsPlatform.DESKTOP) {
+                switch(
+                    id = "sharperCorners",
+                    title = stringResource(Res.string.sharper_corners),
+                    description = stringResource(Res.string.sharper_corners_description),
+                    checked = settings.sharperCornersEnabled,
+                ) { settings.sharperCornersEnabled = it }
+                if (settings.sharperCornersEnabled) {
+                    inlineSlider(
+                        id = "cornerSharpness",
+                        title = stringResource(Res.string.corner_sharpness),
+                        valueLabel = "${(settings.cornerSharpness * 100f).roundToInt()}${stringResource(Res.string.percent_symbol)}",
+                        value = settings.cornerSharpness,
+                        defaultValue = settings.defaultValue(settings::cornerSharpness),
+                        range = 0f..1f,
+                        steps = 19,
+                    ) { settings.cornerSharpness = it }
+                }
+            }
             if (!settings.materialYouEnabled && !matugenActive) {
                 custom(
                     id = "themeColor",
@@ -308,6 +327,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     description = stringResource(Res.string.settings_floating_search_description),
                     checked = settings.floatingSearch,
                 ) { settings.floatingSearch = it }
+                switch(
+                    id = "collapseSidebarCompletely",
+                    title = stringResource(Res.string.collapse_sidebar_completely),
+                    description = stringResource(Res.string.collapse_sidebar_completely_description),
+                    checked = settings.collapseSidebarCompletely,
+                ) { settings.collapseSidebarCompletely = it }
                 switch(
                     id = "systemWindowFrame",
                     title = stringResource(Res.string.settings_system_window_frame),

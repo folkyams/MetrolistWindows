@@ -90,6 +90,8 @@ import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.NavigationTransition
 import com.metrolist.shared.ui.navigation.Screen
+import com.metrolist.shared.ui.theme.adaptiveButtonShapes
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -147,7 +149,7 @@ fun AppContentHost(
         PlayerState.listenTogetherPlaybackRequests.collect { pendingPlaybackRequest = it }
     }
     LaunchedEffect(route) { LayoutUtils.syncContentState(route) }
-    val contentShape = RoundedCornerShape(16.dp)
+    val contentShape = scaledRoundedCornerShape(16.dp)
     Box(
         modifier = modifier.background(colorScheme.surface, contentShape).clip(contentShape),
     ) {
@@ -278,14 +280,14 @@ fun AppContentHost(
                             ListenTogetherState.listenTogetherManager.suggestTrack(request.song)
                             pendingPlaybackRequest = null
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = adaptiveButtonShapes(),
                     ) {
                         Text(stringResource(Res.string.listen_together_guest_queue))
                     }
                 },
                 dismissButton = {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { pendingPlaybackRequest = null }, shapes = ButtonDefaults.shapes()) {
+                        TextButton(onClick = { pendingPlaybackRequest = null }, shapes = adaptiveButtonShapes()) {
                             Text(stringResource(Res.string.cancel))
                         }
                         TextButton(

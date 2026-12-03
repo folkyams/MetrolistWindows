@@ -194,6 +194,8 @@ import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.adaptiveButtonShapes
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -439,7 +441,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
 
                             FilledTonalButton(
                                 onClick = { PlayerState.skipPrevious() },
-                                shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(18.dp)),
+                                shapes = adaptiveButtonShapes(18.dp),
                                 interactionSource = backInteractionSource,
                                 colors =
                                     ButtonDefaults.filledTonalButtonColors(
@@ -460,7 +462,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
 
                             FilledTonalButton(
                                 onClick = { PlayerState.togglePlay() },
-                                shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(18.dp)),
+                                shapes = adaptiveButtonShapes(18.dp),
                                 interactionSource = playPauseInteractionSource,
                                 colors =
                                     ButtonDefaults.filledTonalButtonColors(
@@ -516,7 +518,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
 
                             FilledTonalButton(
                                 onClick = { PlayerState.skipNext() },
-                                shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(18.dp)),
+                                shapes = adaptiveButtonShapes(18.dp),
                                 interactionSource = nextInteractionSource,
                                 colors =
                                     ButtonDefaults.filledTonalButtonColors(
@@ -560,7 +562,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
                     val songCard: @Composable () -> Unit = {
                         val expandLabel = stringResource(Res.string.expand)
                         Card(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = scaledRoundedCornerShape(16.dp),
                             colors =
                                 CardDefaults.cardColors(
                                     containerColor = colorScheme.primaryContainer.copy(alpha = 0.9f),
@@ -586,7 +588,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
                                                     .songThumbSize(
                                                         currentTrack,
                                                         32.dp,
-                                                    ).clip(RoundedCornerShape(uiEnhanced(4.dp, 8.dp)))
+                                                    ).clip(scaledRoundedCornerShape(uiEnhanced(4.dp, 8.dp)))
                                                     .clickable(role = Role.Button, onClick = PlayerState::enterExpanded)
                                                     .semantics { contentDescription = expandLabel },
                                         ) {
@@ -1034,8 +1036,8 @@ fun M3ExpressiveSearchBar(
                     .fillMaxWidth()
                     .height(36.dp)
                     .semantics { contentDescription = searchMusicDesc }
-                    .background(containerColor, CircleShape)
-                    .border(BorderStroke(1.dp, borderColor), CircleShape)
+                    .background(containerColor, scaledRoundedCornerShape(18.dp))
+                    .border(BorderStroke(1.dp, borderColor), scaledRoundedCornerShape(18.dp))
                     .onFocusChanged {
                         if (Settings.shared.floatingSearch && it.isFocused) {
                             // clearFocus() during dismissal can refocus this field before the overlay closes.
@@ -1159,7 +1161,7 @@ fun M3ExpressiveSearchBar(
                         }
                     } else {
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
+                            shape = scaledRoundedCornerShape(6.dp),
                             color = colorScheme.surfaceContainerHighest.copy(alpha = 0.7f),
                             modifier = Modifier.padding(start = 6.dp),
                         ) {
@@ -1211,7 +1213,7 @@ fun M3ExpressiveSearchBar(
                                 Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(scaledRoundedCornerShape(8.dp))
                                     .background(bg)
                                     .clickable {
                                         submitSearch(query)
@@ -1317,7 +1319,7 @@ fun ExpressiveDownloadIndicatorPill(
         Box(modifier = modifier) {
             Surface(
                 onClick = { showMenu = !showMenu },
-                shape = RoundedCornerShape(20.dp),
+                shape = scaledRoundedCornerShape(20.dp),
                 color = colorScheme.primaryContainer.copy(alpha = 0.85f),
                 tonalElevation = 2.dp,
                 modifier = Modifier.height(32.dp).padding(horizontal = 4.dp),
@@ -1354,8 +1356,8 @@ fun ExpressiveDownloadIndicatorPill(
                     Modifier
                         .width(300.dp)
                         .heightIn(max = 320.dp)
-                        .background(colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))
-                        .border(1.dp, colorScheme.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+                        .background(colorScheme.surfaceContainerHigh, scaledRoundedCornerShape(16.dp))
+                        .border(1.dp, colorScheme.outlineVariant.copy(alpha = 0.5f), scaledRoundedCornerShape(16.dp))
                         .padding(12.dp),
             ) {
                 Column(
@@ -1417,7 +1419,7 @@ fun ExpressiveDownloadIndicatorPill(
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(scaledRoundedCornerShape(8.dp))
                                         .background(colorScheme.surfaceContainer)
                                         .padding(8.dp),
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -1456,13 +1458,13 @@ fun ExpressiveDownloadIndicatorPill(
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         TextButton(
                                             onClick = { DownloadManager.retryFailedDownload(songId) },
-                                            shapes = ButtonDefaults.shapes(),
+                                            shapes = adaptiveButtonShapes(),
                                         ) {
                                             Text(stringResource(Res.string.retry))
                                         }
                                         TextButton(
                                             onClick = { DownloadManager.dismissFailedDownload(songId) },
-                                            shapes = ButtonDefaults.shapes(),
+                                            shapes = adaptiveButtonShapes(),
                                         ) {
                                             Text(stringResource(Res.string.dismiss))
                                         }
@@ -1486,7 +1488,7 @@ fun ExpressiveDownloadIndicatorPill(
                                 DownloadManager.stopActiveDownloads()
                                 showMenu = false
                             },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = scaledRoundedCornerShape(10.dp),
                             color = colorScheme.errorContainer.copy(alpha = 0.85f),
                             modifier = Modifier.fillMaxWidth().height(34.dp),
                         ) {

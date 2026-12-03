@@ -106,6 +106,7 @@ import com.metrolist.shared.generated.resources.shortcuts_playback
 import com.metrolist.shared.generated.resources.shortcuts_volume
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.OsUtil
 import kotlinx.coroutines.delay
@@ -180,9 +181,9 @@ fun ShortcutsOverlay(
                     .widthIn(max = 680.dp)
                     .fillMaxWidth(0.92f)
                     .heightIn(max = 700.dp)
-                    .clip(RoundedCornerShape(24.dp))
+                    .clip(scaledRoundedCornerShape(24.dp))
                     .semantics { paneTitle = paneTitleText },
-            shape = RoundedCornerShape(24.dp),
+            shape = scaledRoundedCornerShape(24.dp),
             color = colorScheme.surfaceContainer,
             tonalElevation = 6.dp,
             border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.5f)),
@@ -225,7 +226,7 @@ fun ShortcutsOverlay(
                             .fillMaxWidth()
                             .padding(horizontal = 24.dp)
                             .padding(bottom = 16.dp),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = scaledRoundedCornerShape(12.dp),
                     color = colorScheme.surfaceContainerHigh,
                 ) {
                     Row(
@@ -304,7 +305,7 @@ fun ShortcutsOverlay(
                                 )
 
                                 Surface(
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = scaledRoundedCornerShape(16.dp),
                                     color = colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
                                     border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.25f)),
                                     modifier = Modifier.fillMaxWidth(),
@@ -382,7 +383,7 @@ private fun KeyBadge(
     colorScheme: ColorScheme,
 ) {
     Surface(
-        shape = RoundedCornerShape(6.dp),
+        shape = scaledRoundedCornerShape(6.dp),
         color = colorScheme.surfaceContainerHighest,
         tonalElevation = 1.dp,
         border = BorderStroke(1.dp, colorScheme.outline.copy(alpha = 0.25f)),

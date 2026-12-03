@@ -98,6 +98,7 @@ import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.viewmodels.SearchPresentation
 import com.metrolist.shared.viewmodels.searchPresentation
@@ -360,7 +361,7 @@ fun FloatingSearchOverlay(
                                 false
                             }
                         },
-                shape = RoundedCornerShape(16.dp),
+                shape = scaledRoundedCornerShape(16.dp),
                 color = colorScheme.surfaceContainerHigh,
                 shadowElevation = 32.dp,
                 tonalElevation = 6.dp,
@@ -457,7 +458,7 @@ fun FloatingSearchOverlay(
                                         Modifier
                                             .fillMaxWidth()
                                             .padding(horizontal = 6.dp, vertical = 1.dp)
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(scaledRoundedCornerShape(8.dp))
                                             .background(bg)
                                             .clickable(role = Role.Button) {
                                                 if (PlayerState.isExpanded) PlayerState.exitExpanded()
@@ -514,7 +515,7 @@ fun FloatingSearchOverlay(
                                             Modifier
                                                 .fillMaxWidth()
                                                 .padding(horizontal = 6.dp, vertical = 1.dp)
-                                                .clip(RoundedCornerShape(8.dp))
+                                                .clip(scaledRoundedCornerShape(8.dp))
                                                 .background(bg),
                                     ) {
                                         YTListItem(item, colorScheme) {

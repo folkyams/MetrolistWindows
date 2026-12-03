@@ -5858,4 +5858,10 @@
     <string name="diagnostics_unavailable" translatable="false">unavailable</string>
     <string name="diagnostics_android" translatable="false">Android</string>
     <string name="linux_audio_legacy_fallback">Metrolist uses PipeWire for audio on Linux. PipeWire is unavailable, so playback is using the legacy audio output. PulseAudio users can keep listening or switch to PipeWire.</string>
+    <string name="sharper_corners">Sharper corners</string>
+    <string name="sharper_corners_description">Use sharper corners on posters, buttons, cards, and panels across the app</string>
+    <string name="corner_sharpness">Corner sharpness</string>
+    <string name="collapse_sidebar_completely">Completely collapse sidebar</string>
+    <string name="collapse_sidebar_completely_description">Hide the sidebar completely instead of expanding it when clicking the menu button</string>
+    <string name="show_sidebar">Show sidebar</string>
 </resources>

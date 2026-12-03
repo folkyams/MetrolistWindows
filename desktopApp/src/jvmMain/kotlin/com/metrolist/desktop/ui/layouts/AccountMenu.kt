@@ -49,6 +49,8 @@ import com.metrolist.shared.generated.resources.account_webview_remove_failed
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.adaptiveButtonShapes
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.utils.OsUtil
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -126,7 +128,7 @@ fun AccountMenu(onDismiss: () -> Unit) {
                 )
             }
             logoutError?.let { error ->
-                Surface(shape = RoundedCornerShape(12.dp), color = colorScheme.errorContainer) {
+                Surface(shape = scaledRoundedCornerShape(12.dp), color = colorScheme.errorContainer) {
                     Column(
                         Modifier.fillMaxWidth().padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -146,7 +148,7 @@ fun AccountMenu(onDismiss: () -> Unit) {
                                 performLogout { dismiss {} }
                             },
                             enabled = !isLoggingOut,
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = adaptiveButtonShapes(),
                         ) {
                             Text(stringResource(Res.string.account_retry_cleanup))
                         }
@@ -154,7 +156,7 @@ fun AccountMenu(onDismiss: () -> Unit) {
                 }
             }
             UiState.availableUpdate?.let { pendingUpdate ->
-                Surface(shape = RoundedCornerShape(12.dp), color = colorScheme.surfaceContainer) {
+                Surface(shape = scaledRoundedCornerShape(12.dp), color = colorScheme.surfaceContainer) {
                     Row(
                         modifier =
                             Modifier

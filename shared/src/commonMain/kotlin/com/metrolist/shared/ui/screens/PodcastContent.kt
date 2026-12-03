@@ -129,6 +129,7 @@ import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.gridCellShape
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -361,7 +362,7 @@ private fun PodcastLoadingPlaceholder(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Spacer(Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)).background(color))
+            Spacer(Modifier.size(96.dp).clip(scaledRoundedCornerShape(16.dp)).background(color))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Spacer(Modifier.fillMaxWidth().height(24.dp).background(color))
                 Spacer(Modifier.fillMaxWidth(0.6f).height(16.dp).background(color))
@@ -371,7 +372,7 @@ private fun PodcastLoadingPlaceholder(modifier: Modifier = Modifier) {
             Modifier
                 .fillMaxWidth()
                 .height(48.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(scaledRoundedCornerShape(16.dp))
                 .background(color),
         )
         repeat(6) {
@@ -379,7 +380,7 @@ private fun PodcastLoadingPlaceholder(modifier: Modifier = Modifier) {
                 Modifier
                     .fillMaxWidth()
                     .height(100.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(scaledRoundedCornerShape(12.dp))
                     .background(color),
             )
         }
@@ -509,7 +510,7 @@ private fun PodcastArtwork(
         url = page.podcast.thumbnail,
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = modifier.clip(RoundedCornerShape(uiEnhanced(8.dp, 16.dp))),
+        modifier = modifier.clip(scaledRoundedCornerShape(uiEnhanced(8.dp, 16.dp))),
     )
 }
 
@@ -693,7 +694,7 @@ private fun EpisodeDetailsBody(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(scaledRoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
             AsyncImage(
                 url = episode.thumbnail,
                 contentDescription = null,

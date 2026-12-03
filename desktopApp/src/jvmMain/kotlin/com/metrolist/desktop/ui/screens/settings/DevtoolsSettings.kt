@@ -55,6 +55,7 @@ import com.metrolist.shared.ui.settings.CapabilityStatusKey
 import com.metrolist.shared.ui.settings.ClientAccessKey
 import com.metrolist.shared.ui.settings.ClientAccessLabel
 import com.metrolist.shared.ui.settings.ClientCapabilityChips
+import com.metrolist.shared.ui.theme.adaptiveButtonShapes
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import org.jetbrains.compose.resources.stringResource
 
@@ -131,7 +132,7 @@ fun DevtoolsSettingsScreen(colorScheme: ColorScheme) {
             )
         }
         item {
-            TextButton(onClick = { showCrashLogs = true }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.crash_logs)) }
+            TextButton(onClick = { showCrashLogs = true }, shapes = adaptiveButtonShapes()) { Text(stringResource(Res.string.crash_logs)) }
         }
         item {
             Text(
@@ -228,7 +229,7 @@ private fun RenderBackendSettings(colorScheme: ColorScheme) {
                 Material3SettingsItem(
                     title = { Text(stringResource(Res.string.devtools_render_backend_description)) },
                     trailingContent = {
-                        TextButton(onClick = { UiState.restartRequested = true }, shapes = ButtonDefaults.shapes()) {
+                        TextButton(onClick = { UiState.restartRequested = true }, shapes = adaptiveButtonShapes()) {
                             Text(stringResource(Res.string.crash_restart))
                         }
                     },

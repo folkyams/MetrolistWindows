@@ -176,6 +176,7 @@ import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.menu.CsvColumnMappingDialog
+import com.metrolist.shared.ui.theme.adaptiveButtonShapes
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.XdgUtils
@@ -241,7 +242,7 @@ private fun ProviderImportDialog(
                             style = MaterialTheme.typography.bodyMedium,
                             color = colorScheme.onSecondaryContainer,
                         )
-                        Button(onClick = onConnect, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
+                        Button(onClick = onConnect, modifier = Modifier.fillMaxWidth(), shapes = adaptiveButtonShapes()) {
                             Text(stringResource(accountTitle))
                         }
                     }
@@ -291,7 +292,7 @@ private fun ProviderImportDialog(
                                 if (!text.isNullOrBlank()) onValueChange(text)
                             }
                         },
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = adaptiveButtonShapes(),
                     ) {
                         Text(stringResource(Res.string.menu_paste))
                     }
@@ -305,13 +306,13 @@ private fun ProviderImportDialog(
                     onDismissRequest()
                     onSubmit(value)
                 },
-                shapes = ButtonDefaults.shapes(),
+                shapes = adaptiveButtonShapes(),
             ) {
                 Text(stringResource(Res.string.import_action_start))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismissRequest, shapes = ButtonDefaults.shapes()) {
+            TextButton(onClick = onDismissRequest, shapes = adaptiveButtonShapes()) {
                 Text(stringResource(Res.string.cancel))
             }
         },
@@ -806,7 +807,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             }.onFailure { status = getString(Res.string.could_not_open_file_picker, it.message ?: "") }
                         }
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = adaptiveButtonShapes(),
                 ) {
                     Text(
                         if (warningSeconds == 0) {
@@ -820,7 +821,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
             dismissButton = {
                 TextButton(
                     onClick = { showBackupWarning = false },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = adaptiveButtonShapes(),
                 ) { Text(stringResource(Res.string.cancel)) }
             },
         )
@@ -849,11 +850,11 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                 }
                         }
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = adaptiveButtonShapes(),
                 ) { Text(stringResource(Res.string.restore)) }
             },
             dismissButton = {
-                TextButton(onClick = { restoreFile = null }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
+                TextButton(onClick = { restoreFile = null }, shapes = adaptiveButtonShapes()) { Text(stringResource(Res.string.cancel)) }
             },
         )
     }
@@ -1075,7 +1076,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         onInputSubmitted = null
                         callback?.invoke(value)
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = adaptiveButtonShapes(),
                 ) {
                     Text(stringResource(Res.string.import_action_start))
                 }
@@ -1086,7 +1087,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         inputDialogTitle = null
                         onInputSubmitted = null
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = adaptiveButtonShapes(),
                 ) {
                     Text(stringResource(Res.string.cancel))
                 }
@@ -1244,7 +1245,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         selectedDestinationPlaylist = null
                         startUnifiedImport(data, destination)
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = adaptiveButtonShapes(),
                 ) {
                     Text(stringResource(Res.string.import_action_start))
                 }
@@ -1259,7 +1260,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             ?.id
                             ?.let(PlaylistImportStatusManager::dismiss)
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = adaptiveButtonShapes(),
                 ) {
                     Text(stringResource(Res.string.cancel))
                 }
@@ -1289,7 +1290,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { errorDetails = null }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { errorDetails = null }, shapes = adaptiveButtonShapes()) {
                     Text(stringResource(Res.string.close))
                 }
             },
@@ -1319,7 +1320,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         pendingDuplicateDestination = null
                         startUnifiedImport(data, dest, ignoreDuplicate = true)
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = adaptiveButtonShapes(),
                 ) {
                     Text(stringResource(Res.string.import_duplicate_playlist_import_anyway))
                 }
@@ -1331,7 +1332,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         pendingDuplicateDestination = null
                         pendingImportData = null
                     },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = adaptiveButtonShapes(),
                 ) {
                     Text(stringResource(Res.string.import_duplicate_playlist_skip))
                 }

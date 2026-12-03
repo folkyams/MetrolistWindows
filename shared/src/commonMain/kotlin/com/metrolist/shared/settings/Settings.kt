@@ -69,7 +69,9 @@ import com.metrolist.shared.constants.CarLightsVividKey
 import com.metrolist.shared.constants.CastEnabledKey
 import com.metrolist.shared.constants.CastVolumeStepKey
 import com.metrolist.shared.constants.ClassicRecommendationsKey
+import com.metrolist.shared.constants.CollapseSidebarCompletelyKey
 import com.metrolist.shared.constants.CollectionCoversKey
+import com.metrolist.shared.constants.CornerSharpnessKey
 import com.metrolist.shared.constants.DatabaseLikesRecoveryVersionKey
 import com.metrolist.shared.constants.DefaultOpenTabKey
 import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
@@ -189,6 +191,7 @@ import com.metrolist.shared.constants.ResumeOnBluetoothConnectKey
 import com.metrolist.shared.constants.ResumeOnOpenModeKey
 import com.metrolist.shared.constants.SeekDurationSecondsKey
 import com.metrolist.shared.constants.SentryEnabledKey
+import com.metrolist.shared.constants.SharperCornersEnabledKey
 import com.metrolist.shared.constants.ShowBottomNavHomeKey
 import com.metrolist.shared.constants.ShowBottomNavLibraryKey
 import com.metrolist.shared.constants.ShowBottomNavSearchKey
@@ -372,6 +375,8 @@ class Settings(
 
     var materialYouEnabled by preference(true)
     var uiEnhancements by preference(true)
+    var sharperCornersEnabled by preference(SharperCornersEnabledKey, false)
+    var cornerSharpness by preference(CornerSharpnessKey, 0.6f)
     var dynamicTheme by preference(true)
     var themeMode by preference(ThemeMode.AUTO)
     var autoPureBlack by preference(AutoPureBlackKey, false)
@@ -471,6 +476,7 @@ class Settings(
     var floatingNavBar by preference(FloatingNavBarKey, false)
     var floatingTopBar by preference(FloatingTopBarKey, false)
     var floatingSearch by preference(false)
+    var collapseSidebarCompletely by preference(CollapseSidebarCompletelyKey, false)
     var voiceSearchEnabled by preference(VoiceSearchEnabledKey, true)
 
     var playerCanvasEnabled by preference(false)

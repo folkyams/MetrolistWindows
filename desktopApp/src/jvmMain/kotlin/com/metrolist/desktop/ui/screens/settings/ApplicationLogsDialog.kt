@@ -50,6 +50,7 @@ import com.metrolist.shared.generated.resources.logs_exported_to
 import com.metrolist.shared.generated.resources.no_logs_available
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.theme.adaptiveButtonShapes
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -132,7 +133,7 @@ fun ApplicationLogsDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.close)) }
+            TextButton(onClick = onDismiss, shapes = adaptiveButtonShapes()) { Text(stringResource(Res.string.close)) }
         },
         dismissButton = {
             TextButton(
@@ -166,7 +167,7 @@ fun ApplicationLogsDialog(onDismiss: () -> Unit) {
                     }
                 },
                 enabled = !isExportingLogs,
-                shapes = ButtonDefaults.shapes(),
+                shapes = adaptiveButtonShapes(),
             ) {
                 if (isExportingLogs) {
                     ContainedLoadingIndicator(modifier = Modifier.size(24.dp))

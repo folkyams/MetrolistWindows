@@ -86,6 +86,7 @@ import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.player.PlayerArtistLine
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
@@ -172,14 +173,14 @@ fun PlayerCoreContent(
                     Modifier
                         .fillMaxSize()
                         .alpha(if (hasAnimatedFrame) 0f else 1f)
-                        .clip(RoundedCornerShape(28.dp))
-                        .shadow(24.dp, RoundedCornerShape(28.dp)),
+                        .clip(scaledRoundedCornerShape(28.dp))
+                        .shadow(24.dp, scaledRoundedCornerShape(28.dp)),
                 contentScale = if (Settings.shared.cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
             )
             AnimatedCover(
                 url = PlayerState.animatedCoverUrl,
                 active = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer,
-                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp)),
+                modifier = Modifier.fillMaxSize().clip(scaledRoundedCornerShape(28.dp)),
                 contentScale = ContentScale.Crop,
                 onFrameAvailabilityChanged = { hasAnimatedFrame = it },
             )

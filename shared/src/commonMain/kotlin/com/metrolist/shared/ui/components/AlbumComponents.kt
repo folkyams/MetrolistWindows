@@ -109,7 +109,7 @@ fun AlbumHeader(
 }
 
 @Composable
-private fun AlbumHeaderArtwork(
+internal fun AlbumHeaderArtwork(
     album: AlbumItem,
     modifier: Modifier,
     cornerRadius: Dp,
@@ -123,7 +123,7 @@ private fun AlbumHeaderArtwork(
 }
 
 @Composable
-private fun albumMetadataText(
+internal fun albumMetadataText(
     album: AlbumItem,
     songs: List<SongItem>,
 ): String {

@@ -196,6 +196,7 @@ import com.metrolist.shared.ui.navigation.LocalNavSharedTransitionScope
 import com.metrolist.shared.ui.navigation.navigationPageSource
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
@@ -665,7 +666,7 @@ private fun ArtistScreenContent(
 @Composable
 private fun ArtistPlaceholderBlock(
     modifier: Modifier,
-    shape: Shape = RoundedCornerShape(4.dp),
+    shape: Shape = scaledRoundedCornerShape(4.dp),
 ) {
     Spacer(modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh))
 }
@@ -715,7 +716,7 @@ private fun ArtistLoadingSections(
                     color = MaterialTheme.colorScheme.surfaceContainer,
                 ) {
                     Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        ArtistPlaceholderBlock(Modifier.size(imageSize), RoundedCornerShape(uiEnhanced(6.dp, 12.dp)))
+                        ArtistPlaceholderBlock(Modifier.size(imageSize), scaledRoundedCornerShape(uiEnhanced(6.dp, 12.dp)))
                         Column(Modifier.height(imageSize).weight(1f)) {
                             ArtistPlaceholderText(
                                 if (isSpacious) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
@@ -1425,7 +1426,7 @@ private fun ArtistSectionContent(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = horizontalPadding)
-                    .clip(RoundedCornerShape(CarouselItemCornerRadius))
+                    .clip(scaledRoundedCornerShape(CarouselItemCornerRadius))
                     .carouselScroll(carouselState, carouselFling),
         ) { index ->
             if (index == items.size) {
@@ -1521,7 +1522,7 @@ private fun ArtistSectionContent(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = horizontalPadding)
-                    .clip(RoundedCornerShape(CarouselItemCornerRadius))
+                    .clip(scaledRoundedCornerShape(CarouselItemCornerRadius))
                     .carouselScroll(carouselState, carouselFling),
         ) { index ->
             if (index == items.size) {
@@ -1648,14 +1649,14 @@ private fun ArtistSongListItem(
     val colors = animateCurrentSongColors(isCurrent)
     val contentColor = colors.content
     val subtitleColor = colors.subtitle
-    val artworkShape = animatedCurrentSongArtworkShape(isCurrent, RoundedCornerShape(4.dp))
+    val artworkShape = animatedCurrentSongArtworkShape(isCurrent, scaledRoundedCornerShape(4.dp))
     val artworkRotation by rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
     Row(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
-                .clip(if (isCurrent) CircleShape else RoundedCornerShape(8.dp))
+                .clip(if (isCurrent) CircleShape else scaledRoundedCornerShape(8.dp))
                 .background(colors.container)
                 .currentSongSemantics(isCurrent, isPlaying)
                 .clickable(onClick = onClick)
@@ -1794,7 +1795,7 @@ private fun ArtistAboutCard(
             Surface(
                 onClick = onClick,
                 modifier = artistCardModifier(isWide).navigationPageSource(),
-                shape = RoundedCornerShape(28.dp),
+                shape = scaledRoundedCornerShape(28.dp),
                 color = if (photoUrl.isNullOrBlank()) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent,
             ) {
                 Box(contentAlignment = Alignment.BottomStart) {
@@ -1803,7 +1804,11 @@ private fun ArtistAboutCard(
                         ArtistAboutPhoto(
                             url = photoUrl,
                             gradient = { gradient },
-                            modifier = Modifier.artistPhotoNavTransition(photoUrl, RoundedCornerShape(28.dp)).fillMaxWidth().height(420.dp),
+                            modifier =
+                                Modifier
+                                    .artistPhotoNavTransition(photoUrl, scaledRoundedCornerShape(28.dp))
+                                    .fillMaxWidth()
+                                    .height(420.dp),
                             alignment = BiasAlignment(0f, -0.44f),
                         )
                     }
@@ -1876,7 +1881,7 @@ private fun ArtistAbout(
     Surface(
         onClick = { descriptionExpanded = !descriptionExpanded },
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = scaledRoundedCornerShape(16.dp),
         color = cardColor,
         contentColor = contentColor,
     ) {

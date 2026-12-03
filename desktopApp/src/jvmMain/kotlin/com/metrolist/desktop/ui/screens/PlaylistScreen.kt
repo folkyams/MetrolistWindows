@@ -131,6 +131,8 @@ import com.metrolist.shared.ui.screens.PlaylistContent
 import com.metrolist.shared.ui.screens.playlistContentText
 import com.metrolist.shared.ui.screens.playlistOrderControlsText
 import com.metrolist.shared.ui.selection.rememberSelectionState
+import com.metrolist.shared.ui.theme.adaptiveButtonShapes
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.utils.XdgUtils
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -587,6 +589,7 @@ fun PlaylistScreen(
                         !Settings.shared.hidePlaylistRecommendations && searchQuery.isBlank() && !(songs.isEmpty() && isEditable)
                     }.orEmpty(),
             onArtistClick = ArtistState::fetchArtistData,
+            onAlbumClick = { PlaylistAlbumState.fetchAlbumData(it) },
             searchQuery = searchQuery,
             onSearchQueryChange = { searchQuery = it },
             onMoreOptions = { playlistActionsMenu.open() },
@@ -745,7 +748,7 @@ fun PlaylistScreen(
                                 url = dialogPreview,
                                 modifier =
                                     Modifier.size(72.dp).clip(
-                                        RoundedCornerShape(12.dp),
+                                        scaledRoundedCornerShape(12.dp),
                                     ),
                                 contentScale = ContentScale.Crop,
                             )
@@ -755,13 +758,13 @@ fun PlaylistScreen(
                                 contentDescription = null,
                                 modifier =
                                     Modifier.size(72.dp).clip(
-                                        RoundedCornerShape(12.dp),
+                                        scaledRoundedCornerShape(12.dp),
                                     ),
                                 contentScale = ContentScale.Crop,
                             )
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            TextButton(onClick = { coverScope.launch { pickDesktopCover() } }, shapes = ButtonDefaults.shapes()) {
+                            TextButton(onClick = { coverScope.launch { pickDesktopCover() } }, shapes = adaptiveButtonShapes()) {
                                 Text(stringResource(Res.string.choose_from_library))
                             }
                             if (stagedDesktopCoverPath != null || hasDesktopCustom) {
@@ -770,7 +773,7 @@ fun PlaylistScreen(
                                         clearStagedDesktopCover()
                                         stagedDesktopCoverRemove = true
                                     },
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = adaptiveButtonShapes(),
                                 ) { Text(stringResource(Res.string.remove_custom_image)) }
                             }
                         }

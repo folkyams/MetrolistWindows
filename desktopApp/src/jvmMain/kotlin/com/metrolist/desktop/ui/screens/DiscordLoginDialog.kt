@@ -51,6 +51,7 @@ import com.metrolist.shared.generated.resources.discord_open_browser_again
 import com.metrolist.shared.generated.resources.discord_sign_in_unavailable
 import com.metrolist.shared.generated.resources.sign_in_discord
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.theme.adaptiveButtonShapes
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.tryOpenUrl
 import kotlinx.coroutines.Dispatchers
@@ -178,7 +179,7 @@ private fun EmbeddedDiscordLoginDialog(
             if (webViewDataDirectory.isFailure) {
                 Column(Modifier.fillMaxSize().padding(24.dp)) {
                     Text(stringResource(Res.string.discord_login_webview_unwritable))
-                    Button(onClick = onDismissRequest, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.close)) }
+                    Button(onClick = onDismissRequest, shapes = adaptiveButtonShapes()) { Text(stringResource(Res.string.close)) }
                 }
                 return@DesktopDensityProvider
             }

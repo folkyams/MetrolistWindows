@@ -156,6 +156,7 @@ import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.gridCellInset
 import com.metrolist.shared.ui.theme.gridCellShape
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -1239,7 +1240,7 @@ private fun TopResultCard(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp),
-        shape = RoundedCornerShape(12.dp),
+        shape = scaledRoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceBright,
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -1288,7 +1289,7 @@ private fun TopResultCard(
                                 Modifier
                                     .weight(0.45f)
                                     .fillMaxHeight()
-                                    .clip(RoundedCornerShape(uiEnhanced(6.dp, 12.dp)))
+                                    .clip(scaledRoundedCornerShape(uiEnhanced(6.dp, 12.dp)))
                                     .clickable {
                                         CollectionPreviews.record(mainItem)
                                         onItemClick(mainItem)
@@ -1533,7 +1534,7 @@ private fun TopResultCard(
                                         modifier =
                                             Modifier
                                                 .size(if (isWide) 120.dp else 80.dp)
-                                                .clip(RoundedCornerShape(uiEnhanced(6.dp, 12.dp)))
+                                                .clip(scaledRoundedCornerShape(uiEnhanced(6.dp, 12.dp)))
                                                 .background(MaterialTheme.colorScheme.secondaryContainer),
                                         contentAlignment = Alignment.Center,
                                     ) {

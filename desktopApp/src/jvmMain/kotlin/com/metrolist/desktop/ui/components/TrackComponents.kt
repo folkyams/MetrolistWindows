@@ -116,6 +116,7 @@ import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.gridCellShape
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import com.metrolist.shared.utils.formatDuration
 import org.jetbrains.compose.resources.stringResource
@@ -206,7 +207,7 @@ private fun SongDownloadBadge(
                 horizontalArrangement = Arrangement.spacedBy(3.dp),
                 modifier =
                     Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(scaledRoundedCornerShape(8.dp))
                         .background(colorScheme.primaryContainer.copy(alpha = 0.7f))
                         .padding(horizontal = 4.dp, vertical = 1.dp),
             ) {
@@ -226,7 +227,7 @@ private fun SongDownloadBadge(
 
         DownloadState.QUEUED -> {
             Surface(
-                shape = RoundedCornerShape(8.dp),
+                shape = scaledRoundedCornerShape(8.dp),
                 color = colorScheme.secondaryContainer.copy(alpha = 0.5f),
             ) {
                 Text(
@@ -321,7 +322,7 @@ fun YTListItem(
                     .fillMaxWidth()
                     .heightIn(min = ListItemHeight)
                     .alpha(if (enabled) 1f else 0.38f)
-                    .clip(if (isCurrentTrack) CircleShape else RoundedCornerShape(8.dp))
+                    .clip(if (isCurrentTrack) CircleShape else scaledRoundedCornerShape(8.dp))
                     .background(colors.container)
                     .currentSongSemantics(isCurrentTrack, PlayerState.isPlaying)
                     .hoverable(hoverIS)

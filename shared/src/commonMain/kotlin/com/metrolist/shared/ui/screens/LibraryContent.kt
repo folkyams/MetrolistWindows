@@ -153,6 +153,7 @@ import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.player.staticConnectedLeadingButtonShapes
 import com.metrolist.shared.ui.player.staticConnectedTrailingButtonShapes
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableGrid
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -764,7 +765,7 @@ private fun LibraryHeader(
                                 modifier =
                                     Modifier
                                         .tvFocusHighlight(
-                                            RoundedCornerShape(
+                                            scaledRoundedCornerShape(
                                                 topStart = 24.dp,
                                                 bottomStart = 24.dp,
                                                 topEnd = 4.dp,
@@ -794,14 +795,14 @@ private fun LibraryHeader(
                                 modifier =
                                     Modifier
                                         .tvFocusHighlight(
-                                            RoundedCornerShape(
+                                            scaledRoundedCornerShape(
                                                 topStart = 4.dp,
                                                 bottomStart = 4.dp,
                                                 topEnd = 24.dp,
                                                 bottomEnd = 24.dp,
                                             ),
                                         ).clip(
-                                            RoundedCornerShape(
+                                            scaledRoundedCornerShape(
                                                 topStart = 4.dp,
                                                 bottomStart = 4.dp,
                                                 topEnd = 24.dp,
@@ -996,7 +997,7 @@ private fun AutoPlaylistBadge(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(50),
+        shape = scaledRoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {

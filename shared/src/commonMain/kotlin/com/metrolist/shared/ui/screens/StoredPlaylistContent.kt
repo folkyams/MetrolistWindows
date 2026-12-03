@@ -133,6 +133,7 @@ fun StoredPlaylistContent(
     onCollectionMenu: (List<SongItem>) -> Unit,
     onTrackMenu: (SongItem) -> Unit,
     onArtistClick: ((String) -> Unit)? = null,
+    onAlbumClick: ((String) -> Unit)? = null,
     extraInfo: (@Composable (Int, SongItem) -> Unit)? = null,
     headerAction: (@Composable () -> Unit)? = null,
     collectionMetadata: Map<String, CollectionMeta>? = null,
@@ -370,6 +371,7 @@ fun StoredPlaylistContent(
         onTrackMenuClick = { song, _ -> onTrackMenu(song) },
         searchQuery = query,
         onSearchQueryChange = { query = it },
+        onAlbumClick = onAlbumClick,
         onTrackLongClick = { song ->
             if (!reorderMode) {
                 selection.selectRange(song.id, displayedSongs.map { it.id })

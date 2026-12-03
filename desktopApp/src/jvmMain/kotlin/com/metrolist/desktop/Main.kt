@@ -244,6 +244,7 @@ import com.metrolist.shared.ui.navigation.rememberNavigationState
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.settings.SettingsPageId
+import com.metrolist.shared.ui.theme.adaptiveButtonShapes
 import com.metrolist.shared.ui.utils.LocalMouseScrollFactors
 import com.metrolist.shared.ui.utils.desktopMouseScrollFactors
 import com.metrolist.shared.ui.utils.softwareRendering
@@ -508,13 +509,13 @@ private fun DesktopWindowScope.AppContent(
                                 UiState.showSignIn = true
                                 UiState.showSwitchChannel = false
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = adaptiveButtonShapes(),
                         ) {
                             Text(stringResource(Res.string.action_login))
                         }
                     },
                     dismissButton = {
-                        TextButton(onClick = YouTubeSessionState::dismissExpiredSessionNotice, shapes = ButtonDefaults.shapes()) {
+                        TextButton(onClick = YouTubeSessionState::dismissExpiredSessionNotice, shapes = adaptiveButtonShapes()) {
                             Text(stringResource(Res.string.action_not_now))
                         }
                     },
@@ -536,13 +537,13 @@ private fun DesktopWindowScope.AppContent(
                                 UiState.integrationsInitialPage = SettingsPageId.LAST_FM
                                 UiState.showIntegrationsSettings = true
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = adaptiveButtonShapes(),
                         ) {
                             Text(stringResource(Res.string.action_login))
                         }
                     },
                     dismissButton = {
-                        TextButton(onClick = ScrobbleSessions::dismissLastFmExpiredNotice, shapes = ButtonDefaults.shapes()) {
+                        TextButton(onClick = ScrobbleSessions::dismissLastFmExpiredNotice, shapes = adaptiveButtonShapes()) {
                             Text(stringResource(Res.string.action_not_now))
                         }
                     },
@@ -569,7 +570,7 @@ private fun DesktopWindowScope.AppContent(
                         }
                     },
                     confirmButton = {
-                        TextButton(onClick = { PlayerState.showPlayerError = false }, shapes = ButtonDefaults.shapes()) {
+                        TextButton(onClick = { PlayerState.showPlayerError = false }, shapes = adaptiveButtonShapes()) {
                             Text(stringResource(Res.string.ok))
                         }
                     },
@@ -578,7 +579,7 @@ private fun DesktopWindowScope.AppContent(
                             {
                                 TextButton(
                                     onClick = { AppState.copyToClipboard("${PlayerState.playerErrorMessage}\n\n$details") },
-                                    shapes = ButtonDefaults.shapes(),
+                                    shapes = adaptiveButtonShapes(),
                                 ) {
                                     Text(stringResource(Res.string.copy))
                                 }
@@ -599,7 +600,7 @@ private fun DesktopWindowScope.AppContent(
                                 PlayerState.showContinuePlaybackPrompt = false
                                 PlayerState.play()
                             },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = adaptiveButtonShapes(),
                         ) {
                             Text(stringResource(Res.string.play))
                         }
@@ -607,7 +608,7 @@ private fun DesktopWindowScope.AppContent(
                     dismissButton = {
                         TextButton(
                             onClick = { PlayerState.dismissContinuePlaybackPrompt() },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = adaptiveButtonShapes(),
                         ) {
                             Text(stringResource(Res.string.action_not_now))
                         }

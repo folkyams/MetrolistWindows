@@ -123,6 +123,7 @@ import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
 import com.metrolist.shared.ui.navigation.rememberHingeSplitState
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.ui.utils.segmentedGroupShape
@@ -293,7 +294,7 @@ internal fun SharedSettingsRegistryScreen(
                         }
                         Surface(
                             modifier = Modifier.fillMaxWidth().weight(1f),
-                            shape = RoundedCornerShape(28.dp),
+                            shape = scaledRoundedCornerShape(28.dp),
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                         ) {
                             PredictiveNavigationContent(

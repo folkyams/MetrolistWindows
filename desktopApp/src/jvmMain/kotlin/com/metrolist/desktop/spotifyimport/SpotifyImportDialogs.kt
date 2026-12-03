@@ -75,6 +75,8 @@ import com.metrolist.shared.generated.resources.spotify_preview_summary
 import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.theme.adaptiveButtonShapes
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import meow.nyx.spotlib.PlaylistMeta
 import org.jetbrains.compose.resources.pluralStringResource
@@ -134,7 +136,7 @@ internal fun SpotifyPlaylistPickerDialog(
                                         },
                                     )
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = adaptiveButtonShapes(),
                             ) {
                                 Text(
                                     stringResource(
@@ -158,7 +160,7 @@ internal fun SpotifyPlaylistPickerDialog(
                     ) {
                         items(playlists, key = PlaylistMeta::uri) { playlist ->
                             val selected = playlist.uri in selectedUris
-                            val shape = RoundedCornerShape(14.dp)
+                            val shape = scaledRoundedCornerShape(14.dp)
                             Surface(
                                 modifier =
                                     Modifier
@@ -218,9 +220,9 @@ internal fun SpotifyPlaylistPickerDialog(
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        TextButton(onClick = onDismissRequest, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
+                        TextButton(onClick = onDismissRequest, shapes = adaptiveButtonShapes()) { Text(stringResource(Res.string.cancel)) }
                         Spacer(Modifier.width(12.dp))
-                        Button(enabled = selectedUris.isNotEmpty(), onClick = onReview, shapes = ButtonDefaults.shapes()) {
+                        Button(enabled = selectedUris.isNotEmpty(), onClick = onReview, shapes = adaptiveButtonShapes()) {
                             Text(stringResource(Res.string.spotify_import_review, selectedUris.size))
                         }
                     }
@@ -294,7 +296,7 @@ internal fun SpotifyPlaylistPreviewDialog(
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
-                                            .clip(RoundedCornerShape(12.dp))
+                                            .clip(scaledRoundedCornerShape(12.dp))
                                             .selectable(
                                                 selected = selected,
                                                 role = Role.RadioButton,
@@ -402,9 +404,9 @@ internal fun SpotifyPlaylistPreviewDialog(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
                         horizontalArrangement = Arrangement.End,
                     ) {
-                        OutlinedButton(onClick = onBack, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.back)) }
+                        OutlinedButton(onClick = onBack, shapes = adaptiveButtonShapes()) { Text(stringResource(Res.string.back)) }
                         Spacer(Modifier.width(12.dp))
-                        Button(onClick = onContinue, shapes = ButtonDefaults.shapes()) {
+                        Button(onClick = onContinue, shapes = adaptiveButtonShapes()) {
                             Text(
                                 if (playlists.size == 1) {
                                     stringResource(Res.string.spotify_import_choose_destination)
@@ -459,7 +461,7 @@ internal fun SpotifyDestinationDialog(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(scaledRoundedCornerShape(12.dp))
                                     .selectable(
                                         selected = selectedDestination == Destination.NewLocal,
                                         role = Role.RadioButton,
@@ -477,7 +479,7 @@ internal fun SpotifyDestinationDialog(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(scaledRoundedCornerShape(12.dp))
                                     .selectable(
                                         selected = selectedDestination == Destination.NewSynced,
                                         role = Role.RadioButton,
@@ -502,7 +504,7 @@ internal fun SpotifyDestinationDialog(
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .clip(scaledRoundedCornerShape(12.dp))
                                         .selectable(
                                             selected = selectedDestination == Destination.Favorites,
                                             role = Role.RadioButton,
@@ -533,7 +535,7 @@ internal fun SpotifyDestinationDialog(
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .clip(scaledRoundedCornerShape(10.dp))
                                         .selectable(
                                             selected = selected,
                                             role = Role.RadioButton,
@@ -556,14 +558,14 @@ internal fun SpotifyDestinationDialog(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
                         horizontalArrangement = Arrangement.End,
                     ) {
-                        OutlinedButton(onClick = onBack, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.back)) }
+                        OutlinedButton(onClick = onBack, shapes = adaptiveButtonShapes()) { Text(stringResource(Res.string.back)) }
                         Spacer(Modifier.width(12.dp))
                         Button(
                             enabled =
                                 (selectedDestination != Destination.NewSynced && selectedDestination != Destination.NewLocal) ||
                                     playlistName.isNotBlank(),
                             onClick = onImport,
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = adaptiveButtonShapes(),
                         ) {
                             Text(stringResource(Res.string.action_import))
                         }
@@ -582,7 +584,7 @@ private fun SpotifyArtwork(
 ) {
     Surface(
         modifier = Modifier.size(size.dp),
-        shape = RoundedCornerShape(10.dp),
+        shape = scaledRoundedCornerShape(10.dp),
         color = MaterialTheme.colorScheme.tertiaryContainer,
     ) {
         Box(contentAlignment = Alignment.Center) {

@@ -53,6 +53,7 @@ import com.metrolist.shared.generated.resources.search_ellipsis
 import com.metrolist.shared.generated.resources.search_music
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -153,7 +154,7 @@ private fun TopBarSearchField(
     }
     Surface(
         modifier = modifier.width(280.dp).height(36.dp),
-        shape = RoundedCornerShape(18.dp),
+        shape = scaledRoundedCornerShape(18.dp),
         color = colorScheme.surfaceVariant.copy(alpha = 0.5f),
     ) {
         Row(

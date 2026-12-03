@@ -107,6 +107,7 @@ import com.metrolist.shared.ui.components.ArtistSubtitle
 import com.metrolist.shared.ui.components.MetadataLink
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.utils.ArtworkBlurStyle
 import com.metrolist.shared.utils.OsUtil
 import kotlinx.coroutines.delay
@@ -202,7 +203,7 @@ private fun StandardMiniplayer(
         modifier =
             Modifier
                 .fillMaxSize(),
-        shape = RoundedCornerShape(if (transparentWindow) 16.dp else 0.dp),
+        shape = scaledRoundedCornerShape(if (transparentWindow) 16.dp else 0.dp),
         color = if (isNightMode) Color.Black else colorScheme.surfaceContainerHigh,
         border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.3f)),
         tonalElevation = 0.dp,
@@ -211,7 +212,7 @@ private fun StandardMiniplayer(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(scaledRoundedCornerShape(16.dp))
                     .padding(8.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -220,7 +221,7 @@ private fun StandardMiniplayer(
                     AsyncImage(
                         url = PlayerState.currentArtworkUrl ?: "",
                         artworkPreview = PlayerState.artworkPreview,
-                        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(if (OsUtil.isWindows) 6.dp else 16.dp)),
+                        modifier = Modifier.fillMaxSize().clip(scaledRoundedCornerShape(if (OsUtil.isWindows) 6.dp else 16.dp)),
                         contentScale = ContentScale.Crop,
                         blur =
                             ArtworkBlurStyle(
@@ -234,7 +235,7 @@ private fun StandardMiniplayer(
                         modifier =
                             Modifier
                                 .fillMaxSize()
-                                .clip(RoundedCornerShape(if (OsUtil.isWindows) 6.dp else 16.dp))
+                                .clip(scaledRoundedCornerShape(if (OsUtil.isWindows) 6.dp else 16.dp))
                                 .background(
                                     if (isNightMode || !MaterialTheme.colorScheme.background.isLight()) {
                                         colorScheme.primaryContainer.copy(alpha = 0.5f)

@@ -7,6 +7,21 @@ on:
         description: Version embedded in the installer
         required: true
         type: string
+      release-tag:
+        description: Release tag bound into the installer (defaults to v<version>)
+        required: false
+        default: ''
+        type: string
+      repository-owner:
+        description: GitHub owner hosting the release assets
+        required: false
+        default: ''
+        type: string
+      repository-name:
+        description: GitHub repository name hosting the release assets
+        required: false
+        default: ''
+        type: string
       portable-artifact:
         description: Portable ZIP used by manual installer verification
         default: release-desktop-windows
@@ -19,7 +34,7 @@ on:
 jobs:
   build:
     name: Windows manager
-    runs-on: blacksmith-2vcpu-windows-2025
+    runs-on: windows-latest
     timeout-minutes: 20
     permissions:
       contents: read
@@ -63,16 +78,19 @@ jobs:
         shell: pwsh
         env:
           APP_VERSION: ${{ inputs.version }}
+          RELEASE_TAG: ${{ inputs.release-tag != '' && inputs.release-tag || format('v{0}', inputs.version) }}
+          REPO_OWNER: ${{ inputs.repository-owner != '' && inputs.repository-owner || github.repository_owner }}
+          REPO_NAME: ${{ inputs.repository-name != '' && inputs.repository-name || github.event.repository.name }}
         run: |
           $config = @"
           package buildconfig
 
           const (
               TargetVersion = "$env:APP_VERSION"
-              ReleaseTag = "v$env:APP_VERSION"
+              ReleaseTag = "$env:RELEASE_TAG"
               DesktopAssetName = "Metrolist-Desktop-windows.zip"
-              RepositoryOwner = "MetrolistGroup"
-              RepositoryName = "Metrolist"
+              RepositoryOwner = "$env:REPO_OWNER"
+              RepositoryName = "$env:REPO_NAME"
           )
           "@
           Set-Content -Path "manager-source/internal/buildconfig/config.go" -Value $config -Encoding utf8

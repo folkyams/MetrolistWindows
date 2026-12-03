@@ -34,6 +34,7 @@ import com.metrolist.shared.ui.settings.IntegrationPlaybackState
 import com.metrolist.shared.ui.settings.SettingsPlatform
 import com.metrolist.shared.ui.settings.SharedIntegrationsHost
 import com.metrolist.shared.ui.settings.SharedIntegrationsScreen
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 
 @Composable
 fun IntegrationsOverlay(colorScheme: ColorScheme) {
@@ -57,7 +58,7 @@ fun IntegrationsOverlay(colorScheme: ColorScheme) {
                     .fillMaxWidth()
                     .heightIn(max = 800.dp)
                     .fillMaxHeight(),
-            shape = RoundedCornerShape(32.dp),
+            shape = scaledRoundedCornerShape(32.dp),
             colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
         ) {

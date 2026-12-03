@@ -40,6 +40,8 @@ import com.metrolist.shared.generated.resources.import_playlists
 import com.metrolist.shared.generated.resources.select_all
 import com.metrolist.shared.generated.resources.spotify_playlist_track_count
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.theme.adaptiveButtonShapes
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -107,7 +109,7 @@ internal fun DesktopAccountPlaylistPickerDialog(
                                         },
                                     )
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = adaptiveButtonShapes(),
                             ) {
                                 Text(
                                     stringResource(
@@ -129,7 +131,7 @@ internal fun DesktopAccountPlaylistPickerDialog(
                     ) {
                         items(playlists, key = DesktopImportPlaylist::id) { playlist ->
                             val selected = playlist.id in selectedIds
-                            val shape = RoundedCornerShape(14.dp)
+                            val shape = scaledRoundedCornerShape(14.dp)
                             Surface(
                                 modifier =
                                     Modifier
@@ -194,13 +196,13 @@ internal fun DesktopAccountPlaylistPickerDialog(
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        TextButton(onClick = onDismissRequest, shapes = ButtonDefaults.shapes()) {
+                        TextButton(onClick = onDismissRequest, shapes = adaptiveButtonShapes()) {
                             Text(stringResource(Res.string.cancel))
                         }
                         TextButton(
                             onClick = onReview,
                             enabled = selectedIds.isNotEmpty(),
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = adaptiveButtonShapes(),
                         ) {
                             Text(pluralStringResource(Res.plurals.import_playlists, selectedIds.size))
                         }

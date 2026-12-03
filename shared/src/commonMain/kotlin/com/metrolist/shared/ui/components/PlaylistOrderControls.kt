@@ -43,6 +43,8 @@ import com.metrolist.shared.model.allowsReordering
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
+import com.metrolist.shared.ui.theme.adaptiveButtonShapes
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 
 data class PlaylistOrderControlsText(
@@ -121,9 +123,9 @@ fun PlaylistOrderControls(
                             Modifier
                                 .focusRequester(trailingFocusRequester)
                                 .tvFocusHighlight(
-                                    RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 24.dp, bottomEnd = 24.dp),
+                                    scaledRoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 24.dp, bottomEnd = 24.dp),
                                 ).clip(
-                                    RoundedCornerShape(
+                                    scaledRoundedCornerShape(
                                         topStart = 4.dp,
                                         bottomStart = 4.dp,
                                         topEnd = 24.dp,
@@ -177,7 +179,7 @@ fun PlaylistOrderControls(
                                 MaterialTheme.colorScheme.onSecondaryContainer
                             },
                     ),
-                shapes = ButtonDefaults.shapes(),
+                shapes = adaptiveButtonShapes(),
             ) {
                 Text(if (reorderMode) text.lock else text.reorder, maxLines = 1, softWrap = false)
             }

@@ -54,6 +54,7 @@ import com.metrolist.shared.generated.resources.fullscreen
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -80,7 +81,7 @@ fun VideoMiniViewer(
 
 @Composable
 private fun VideoOnlyCard(colorScheme: ColorScheme) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = scaledRoundedCornerShape(12.dp)
 
     Surface(
         modifier = Modifier.width(360.dp),
@@ -156,7 +157,7 @@ private fun VideoPreview(modifier: Modifier = Modifier) {
             )
         }
 
-        Row(Modifier.align(Alignment.TopEnd).padding(6.dp).background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(16.dp))) {
+        Row(Modifier.align(Alignment.TopEnd).padding(6.dp).background(Color.Black.copy(alpha = 0.7f), scaledRoundedCornerShape(16.dp))) {
             IconButton(onClick = {
                 menuOffset = DpOffset.Zero
                 showContextMenu = true

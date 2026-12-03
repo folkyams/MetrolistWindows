@@ -41,6 +41,7 @@ import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.HomeState
 import com.metrolist.desktop.state.content.LibraryState
+import com.metrolist.desktop.state.content.PlaylistAlbumState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.storage.CachedSongEntry
 import com.metrolist.desktop.storage.DownloadManager
@@ -114,6 +115,7 @@ import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.screens.StoredPlaylistContent
 import com.metrolist.shared.ui.screens.rememberPendingCollectionPlayState
+import com.metrolist.shared.ui.theme.adaptiveButtonShapes
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
 import io.ktor.utils.io.jvm.javaio.toByteReadChannel
 import kotlinx.coroutines.CancellationException
@@ -546,11 +548,12 @@ private fun LocalPlaylistLayout(
                 songMenu.open()
             },
             onArtistClick = onArtistClick,
+            onAlbumClick = { PlaylistAlbumState.fetchAlbumData(it) },
             extraInfo = extraInfo,
             headerAction =
                 if (headerActionLabel != null && headerActionIcon != null && onHeaderAction != null) {
                     {
-                        TextButton(onClick = onHeaderAction, shapes = ButtonDefaults.shapes()) {
+                        TextButton(onClick = onHeaderAction, shapes = adaptiveButtonShapes()) {
                             Icon(headerActionIcon, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(headerActionLabel)
@@ -678,7 +681,7 @@ private fun EmptyState(
         Spacer(Modifier.height(6.dp))
         if (hint.isNotEmpty()) Text(hint, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
         if (onRetry != null) {
-            TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.try_again)) }
+            TextButton(onClick = onRetry, shapes = adaptiveButtonShapes()) { Text(stringResource(Res.string.try_again)) }
         }
     }
 }

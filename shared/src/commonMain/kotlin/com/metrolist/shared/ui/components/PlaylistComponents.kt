@@ -51,6 +51,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.utils.highResolutionArtworkUrl
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -83,7 +84,7 @@ fun PlaylistHeader(
                 cover = cover ?: playlist?.let(::libraryCover),
                 previewThumbnail = previewThumbnail,
                 fallbackIcon = fallbackIcon,
-                modifier = artworkModifier.clip(RoundedCornerShape(cornerRadius)),
+                modifier = artworkModifier.clip(scaledRoundedCornerShape(cornerRadius)),
             )
         },
         actions = actions,
@@ -100,7 +101,7 @@ fun PlaylistHeader(
 }
 
 @Composable
-private fun PlaylistHeaderArtwork(
+internal fun PlaylistHeaderArtwork(
     playlist: PlaylistItem?,
     cover: DrawableResource?,
     previewThumbnail: String?,
@@ -230,7 +231,7 @@ private fun PlaylistTitleAndDescription(
 }
 
 @Composable
-private fun ExpandablePlaylistTitle(
+internal fun ExpandablePlaylistTitle(
     title: String,
     style: TextStyle,
     modifier: Modifier = Modifier,
@@ -252,7 +253,7 @@ private fun ExpandablePlaylistTitle(
         modifier =
             modifier
                 .animateContentSize()
-                .focusOutline(RoundedCornerShape(8.dp))
+                .focusOutline(scaledRoundedCornerShape(8.dp))
                 .then(
                     if (canExpand || isExpanded) {
                         Modifier.clickable(

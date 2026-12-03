@@ -108,7 +108,7 @@ fun MetrolistTheme(
         MaterialExpressiveTheme(
             colorScheme = animatedColorScheme,
             typography = MetrolistTypography(),
-            shapes = MetrolistShapes,
+            shapes = scaledMetrolistShapes(),
             motionScheme = motionScheme,
             content = { MetrolistHapticsProvider(content) },
         )

@@ -123,6 +123,8 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.rememberAlbumArtworkSource
 import com.metrolist.shared.ui.theme.gridCellInset
 import com.metrolist.shared.ui.theme.gridCellShape
+import com.metrolist.shared.ui.theme.scaledCornerDp
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import com.metrolist.shared.ui.utils.carouselCaption
@@ -496,7 +498,10 @@ fun YTGridItem(
             lineHeight = if (largeText) 16.sp else 12.sp,
             fontWeight = FontWeight.Medium,
         )
-    val artworkCornerRadius = if (carouselItemDrawInfo == null) uiEnhanced(ThumbnailCornerRadius, 12.dp) else CarouselItemCornerRadius
+    val artworkCornerRadius =
+        scaledCornerDp(
+            if (carouselItemDrawInfo == null) uiEnhanced(ThumbnailCornerRadius, 12.dp) else CarouselItemCornerRadius,
+        )
     val inset = if (carouselItemDrawInfo == null) gridCellInset() else 0.dp
     val artworkSize = (imageSize - inset * 2).coerceAtLeast(0.dp)
     val shape =
@@ -504,7 +509,7 @@ fun YTGridItem(
             ?: when (item) {
                 is ArtistItem -> artistArtworkShape(item.id)
                 is PodcastItem -> CircleShape
-                else -> RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp))
+                else -> scaledRoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp))
             }
 
     Column(
@@ -1084,8 +1089,8 @@ fun GridCard(
                 cover = cover,
                 localArtwork = localArtwork,
                 iconSize = 56.dp,
-                cornerRadius = uiEnhanced(ThumbnailCornerRadius, 12.dp),
-                shape = artistId?.let { artistArtworkShape(it) } ?: RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp)),
+                cornerRadius = scaledCornerDp(uiEnhanced(ThumbnailCornerRadius, 12.dp)),
+                shape = artistId?.let { artistArtworkShape(it) } ?: scaledRoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp)),
                 iconModifier = iconModifier,
                 overlay = artworkOverlay,
                 isPlaylistArtwork = isPlaylistArtwork,
@@ -1150,7 +1155,7 @@ fun ListCard(
             iconSize = 24.dp,
             cover = cover,
             localArtwork = localArtwork,
-            cornerRadius = ThumbnailCornerRadius,
+            cornerRadius = scaledCornerDp(ThumbnailCornerRadius),
             shape = artistId?.let { artistArtworkShape(it) } ?: gridCellShape(),
             iconModifier = iconModifier,
             overlay = artworkOverlay,
@@ -1189,7 +1194,7 @@ fun Artwork(
     modifier: Modifier,
     iconSize: Dp,
     cornerRadius: Dp,
-    shape: Shape = RoundedCornerShape(cornerRadius),
+    shape: Shape = scaledRoundedCornerShape(cornerRadius),
     iconModifier: Modifier = Modifier,
     cover: DrawableResource? = null,
     localArtwork: List<String>? = null,
@@ -1246,4 +1251,4 @@ fun Artwork(
 
 @Composable
 fun carouselArtworkShape(item: YTItem): Shape =
-    if (item is ArtistItem) artistArtworkShape(item.id) else RoundedCornerShape(CarouselItemCornerRadius)
+    if (item is ArtistItem) artistArtworkShape(item.id) else scaledRoundedCornerShape(CarouselItemCornerRadius)

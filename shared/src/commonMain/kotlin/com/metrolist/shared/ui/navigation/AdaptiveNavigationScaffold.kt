@@ -15,6 +15,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -95,9 +96,11 @@ import com.metrolist.shared.constants.WideNavigationRailExpandedWidth
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.drag_to_reorder_x
 import com.metrolist.shared.generated.resources.expand_sidebar
+import com.metrolist.shared.generated.resources.show_sidebar
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
@@ -312,6 +315,8 @@ fun <T> AdaptiveNavigationScaffold(
     isSidebarExpanded: Boolean = true,
     isSidebarExpandable: Boolean = true,
     onToggleSidebar: () -> Unit = {},
+    isSidebarHidden: Boolean = false,
+    onShowSidebar: () -> Unit = {},
     isEditing: Boolean = false,
     onReorderFinished: ((List<T>) -> Unit)? = null,
     onToggleVisibility: ((T) -> Unit)? = null,
@@ -378,64 +383,91 @@ fun <T> AdaptiveNavigationScaffold(
         navigationItemVerticalArrangement = navigationItemVerticalArrangement,
         primaryActionContent = { if (!customNavigation) navigationHeader(navigationSuiteType) },
     ) {
-        Row(Modifier.fillMaxSize()) {
-            if (desktopRail) {
-                DesktopWideNavigationRail(
-                    items = items,
-                    visibleItems = visibleItems,
-                    selectedKey = selectedKey,
-                    onSelect = onSelect,
-                    navigationHeader = navigationHeader,
-                    navigationFooter = navigationFooter,
-                    isSidebarExpanded = isSidebarExpanded,
-                    isSidebarExpandable = isSidebarExpandable,
-                    onToggleSidebar = onToggleSidebar,
-                    isEditing = isEditing,
-                    onReorderFinished = onReorderFinished,
-                    onToggleVisibility = onToggleVisibility,
-                )
-            }
-            Column(Modifier.weight(1f).fillMaxHeight()) {
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .then(if (desktopRail) Modifier.background(MaterialTheme.colorScheme.surfaceContainer) else Modifier),
-                ) {
-                    Box(Modifier.fillMaxSize().then(if (floatingBar || slimBar) Modifier.clipToBounds() else Modifier)) {
-                        // Custom navigation layouts use the same content color as a Material surface.
-                        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface, content = content)
-                    }
-                    if (floatingBar) {
-                        // Keep reporting zero height after the exit removes the animated bar.
-                        Box(
-                            modifier =
-                                Modifier.align(Alignment.BottomCenter).onSizeChanged { size ->
-                                    onFloatingNavigationOccupiedHeightChanged(with(density) { size.height.toDp() })
-                                },
-                        ) {
-                            FloatingNavigation(
-                                items = visibleItems,
-                                selectedKey = selectedKey,
-                                onSelect = onSelect,
-                                navigationVisible = navigationVisible,
-                                separateKey = floatingSeparateKey,
-                                itemModifier = itemModifier,
-                                onBarHeightChanged = onFloatingNavigationHeightChanged,
-                            )
-                        }
-                    }
-                }
-                if (slimBar) {
-                    SlimNavigationBar(
-                        items = visibleItems,
+        Box(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxSize()) {
+                if (desktopRail) {
+                    DesktopWideNavigationRail(
+                        items = items,
+                        visibleItems = visibleItems,
                         selectedKey = selectedKey,
                         onSelect = onSelect,
-                        navigationVisible = navigationVisible,
-                        containerColor = containerColor,
-                        itemModifier = itemModifier,
-                        navigationSuiteType = navigationSuiteType,
+                        navigationHeader = navigationHeader,
+                        navigationFooter = navigationFooter,
+                        isSidebarExpanded = isSidebarExpanded,
+                        isSidebarExpandable = isSidebarExpandable,
+                        onToggleSidebar = onToggleSidebar,
+                        isSidebarHidden = isSidebarHidden,
+                        isEditing = isEditing,
+                        onReorderFinished = onReorderFinished,
+                        onToggleVisibility = onToggleVisibility,
                     )
+                }
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .then(if (desktopRail) Modifier.background(MaterialTheme.colorScheme.surfaceContainer) else Modifier),
+                    ) {
+                        Box(Modifier.fillMaxSize().then(if (floatingBar || slimBar) Modifier.clipToBounds() else Modifier)) {
+                            // Custom navigation layouts use the same content color as a Material surface.
+                            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface, content = content)
+                        }
+                        if (floatingBar) {
+                            // Keep reporting zero height after the exit removes the animated bar.
+                            Box(
+                                modifier =
+                                    Modifier.align(Alignment.BottomCenter).onSizeChanged { size ->
+                                        onFloatingNavigationOccupiedHeightChanged(with(density) { size.height.toDp() })
+                                    },
+                            ) {
+                                FloatingNavigation(
+                                    items = visibleItems,
+                                    selectedKey = selectedKey,
+                                    onSelect = onSelect,
+                                    navigationVisible = navigationVisible,
+                                    separateKey = floatingSeparateKey,
+                                    itemModifier = itemModifier,
+                                    onBarHeightChanged = onFloatingNavigationHeightChanged,
+                                )
+                            }
+                        }
+                    }
+                    if (slimBar) {
+                        SlimNavigationBar(
+                            items = visibleItems,
+                            selectedKey = selectedKey,
+                            onSelect = onSelect,
+                            navigationVisible = navigationVisible,
+                            containerColor = containerColor,
+                            itemModifier = itemModifier,
+                            navigationSuiteType = navigationSuiteType,
+                        )
+                    }
+                }
+            }
+            AnimatedVisibility(
+                visible = desktopRail && navigationVisible && isSidebarHidden,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier.align(Alignment.TopStart).padding(top = 12.dp),
+            ) {
+                Surface(
+                    onClick = onShowSidebar,
+                    modifier = Modifier.width(24.dp).height(36.dp),
+                    shape = scaledRoundedCornerShape(topEnd = 10.dp, bottomEnd = 10.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                    shadowElevation = 2.dp,
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = stringResource(Res.string.show_sidebar),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
                 }
             }
         }
@@ -453,6 +485,7 @@ private fun <T> DesktopWideNavigationRail(
     isSidebarExpanded: Boolean,
     isSidebarExpandable: Boolean,
     onToggleSidebar: () -> Unit,
+    isSidebarHidden: Boolean = false,
     isEditing: Boolean,
     onReorderFinished: ((List<T>) -> Unit)?,
     onToggleVisibility: ((T) -> Unit)?,
@@ -465,7 +498,12 @@ private fun <T> DesktopWideNavigationRail(
         if (isSidebarExpanded) railState.expand() else railState.collapse()
     }
     val animatedWidth by animateDpAsState(
-        targetValue = if (isSidebarExpanded) WideNavigationRailExpandedWidth else WideNavigationRailCollapsedWidth,
+        targetValue =
+            when {
+                isSidebarHidden -> 0.dp
+                isSidebarExpanded -> WideNavigationRailExpandedWidth
+                else -> WideNavigationRailCollapsedWidth
+            },
         animationSpec =
             spring(
                 dampingRatio = 0.82f,
@@ -479,7 +517,8 @@ private fun <T> DesktopWideNavigationRail(
             modifier =
                 Modifier
                     .width(animatedWidth)
-                    .fillMaxHeight(),
+                    .fillMaxHeight()
+                    .clipToBounds(),
             color = MaterialTheme.colorScheme.surfaceContainer,
         ) {
             Column(

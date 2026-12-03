@@ -108,6 +108,7 @@ import com.metrolist.shared.ui.settings.SharedSettingsHost
 import com.metrolist.shared.ui.settings.SharedSettingsScreen
 import com.metrolist.shared.ui.settings.settingsHomeSections
 import com.metrolist.shared.ui.settings.settingsPageSubtitle
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.openUrl
@@ -386,7 +387,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                     .fillMaxWidth()
                     .heightIn(max = 800.dp)
                     .fillMaxHeight(),
-            shape = RoundedCornerShape(32.dp),
+            shape = scaledRoundedCornerShape(32.dp),
             colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
         ) {

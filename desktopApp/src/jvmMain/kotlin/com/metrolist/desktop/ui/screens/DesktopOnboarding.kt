@@ -95,6 +95,8 @@ import com.metrolist.shared.ui.settings.SettingsHostChoice
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.settings.SettingsPlatform
 import com.metrolist.shared.ui.settings.SharedSettingsHost
+import com.metrolist.shared.ui.theme.adaptiveButtonShapes
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.isCrashReportingAvailable
 import kotlinx.coroutines.CancellationException
@@ -315,7 +317,7 @@ private fun DesktopOnboardingPage(
                     paneTitle = content.title
                     stateDescription = stepDescription
                 },
-            shape = RoundedCornerShape(12.dp),
+            shape = scaledRoundedCornerShape(12.dp),
             color = colors.surface,
         ) {
             Column {
@@ -371,7 +373,7 @@ private fun DesktopOnboardingPage(
                         val uriHandler = LocalUriHandler.current
                         TextButton(
                             onClick = { runCatching { uriHandler.openUri("https://metrolist.cc/privacy") } },
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = adaptiveButtonShapes(),
                         ) {
                             Text(stringResource(Res.string.privacy_policy))
                         }
@@ -381,20 +383,20 @@ private fun DesktopOnboardingPage(
                         TextButton(
                             onClick = back,
                             enabled = !content.isWorking,
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = adaptiveButtonShapes(),
                         ) { Text(content.backLabel) }
                     }
                     content.secondaryLabel?.let { secondary ->
                         OutlinedButton(
                             onClick = content.onSecondary ?: {},
                             enabled = !content.isWorking,
-                            shapes = ButtonDefaults.shapes(),
+                            shapes = adaptiveButtonShapes(),
                         ) { Text(secondary) }
                     }
                     Button(
                         onClick = content.onPrimary,
                         enabled = !content.isWorking,
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = adaptiveButtonShapes(),
                     ) { Text(content.primaryLabel) }
                 }
             }
@@ -459,7 +461,7 @@ private fun FinishActions(
             onClick = onLogin,
             enabled = enabled,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            shapes = ButtonDefaults.shapes(),
+            shapes = adaptiveButtonShapes(),
         ) {
             Icon(MetrolistIcons.AutoMirrored.Filled.Login, contentDescription = null)
             Text(stringResource(Res.string.log_in), modifier = Modifier.padding(start = 10.dp))
@@ -468,7 +470,7 @@ private fun FinishActions(
             onClick = onRestore,
             enabled = enabled,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            shapes = ButtonDefaults.shapes(),
+            shapes = adaptiveButtonShapes(),
         ) {
             Icon(MetrolistIcons.Outlined.SettingsBackupRestore, contentDescription = null)
             Text(stringResource(Res.string.restore_from_backup), modifier = Modifier.padding(start = 10.dp))

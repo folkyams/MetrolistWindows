@@ -182,6 +182,8 @@ import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.scaledCornerDp
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.Logger
@@ -452,14 +454,14 @@ internal fun TabletPlayerContent(
                                             url = url,
                                             contentDescription = null,
                                             contentScale = ContentScale.Crop,
-                                            modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
+                                            modifier = Modifier.fillMaxSize().clip(scaledRoundedCornerShape(PlayerArtworkCornerRadius)),
                                         )
                                     },
                                 ) {
                                     if (showVideoSurface) {
                                         platform.MusicVideoSurface(
                                             modifier = Modifier.requiredSize(artworkSize),
-                                            cornerRadius = PlayerArtworkCornerRadius,
+                                            cornerRadius = scaledCornerDp(PlayerArtworkCornerRadius),
                                             fillContainer = true,
                                             showControls = true,
                                             useSurfaceView = false,
@@ -476,11 +478,11 @@ internal fun TabletPlayerContent(
                                             modifier =
                                                 Modifier
                                                     .requiredSize(artworkSize)
-                                                    .clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
+                                                    .clip(scaledRoundedCornerShape(PlayerArtworkCornerRadius)),
                                             contentScale = ContentScale.Crop,
                                         )
                                         artworkOverlay(
-                                            Modifier.requiredSize(artworkSize).clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
+                                            Modifier.requiredSize(artworkSize).clip(scaledRoundedCornerShape(PlayerArtworkCornerRadius)),
                                         )
                                     }
                                 }
@@ -526,7 +528,7 @@ internal fun TabletPlayerContent(
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .clip(scaledRoundedCornerShape(10.dp))
                                         .padding(vertical = 4.dp),
                             )
 
@@ -1313,7 +1315,7 @@ internal fun LandscapePlayerContent(
                                                 } else {
                                                     Modifier
                                                         .fillMaxSize()
-                                                        .clip(RoundedCornerShape(PlayerArtworkCornerRadius))
+                                                        .clip(scaledRoundedCornerShape(PlayerArtworkCornerRadius))
                                                 },
                                         )
                                     },
@@ -1321,7 +1323,7 @@ internal fun LandscapePlayerContent(
                                     if (showVideoSurface) {
                                         platform.MusicVideoSurface(
                                             modifier = Modifier.requiredSize(artworkSize),
-                                            cornerRadius = PlayerArtworkCornerRadius,
+                                            cornerRadius = scaledCornerDp(PlayerArtworkCornerRadius),
                                             fillContainer = true,
                                             showControls = true,
                                             useSurfaceView = false,
@@ -1338,11 +1340,11 @@ internal fun LandscapePlayerContent(
                                             modifier =
                                                 Modifier
                                                     .requiredSize(artworkSize)
-                                                    .clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
+                                                    .clip(scaledRoundedCornerShape(PlayerArtworkCornerRadius)),
                                             contentScale = ContentScale.Crop,
                                         )
                                         artworkOverlay(
-                                            Modifier.requiredSize(artworkSize).clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
+                                            Modifier.requiredSize(artworkSize).clip(scaledRoundedCornerShape(PlayerArtworkCornerRadius)),
                                         )
                                     }
                                 }
@@ -1455,7 +1457,7 @@ internal fun LandscapePlayerContent(
                                         color = controlsColor.copy(alpha = 0.9f),
                                         modifier =
                                             Modifier
-                                                .clip(RoundedCornerShape(10.dp))
+                                                .clip(scaledRoundedCornerShape(10.dp))
                                                 .padding(vertical = 4.dp),
                                     )
                                 }

@@ -139,6 +139,8 @@ import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.scaledCornerDp
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
@@ -272,7 +274,7 @@ fun MetrolistPlayPauseButton(
 
     val width by animateDpAsState(if (isWide) 120.dp else 56.dp)
     val height = 48.dp
-    val shapeRadius = 24.dp
+    val shapeRadius = scaledCornerDp(24.dp)
     val loadingDescription = stringResource(Res.string.loading)
 
     FilledTonalButton(
@@ -616,7 +618,7 @@ fun StandardBottomPlayer(
                             modifier =
                                 Modifier
                                     .songThumbSize(PlayerState.currentTrack, 44.dp)
-                                    .clip(RoundedCornerShape(uiEnhanced(4.dp, 8.dp)))
+                                    .clip(scaledRoundedCornerShape(uiEnhanced(4.dp, 8.dp)))
                                     .hoverable(compactCoverInteractionSource)
                                     .clickable(
                                         indication = null,
@@ -855,7 +857,7 @@ fun StandardBottomPlayer(
                                 modifier =
                                     Modifier
                                         .songThumbSize(PlayerState.currentTrack, 48.dp)
-                                        .clip(RoundedCornerShape(uiEnhanced(4.dp, 8.dp)))
+                                        .clip(scaledRoundedCornerShape(uiEnhanced(4.dp, 8.dp)))
                                         .hoverable(standardCoverInteractionSource)
                                         .clickable(
                                             indication = null,

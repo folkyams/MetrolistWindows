@@ -135,6 +135,7 @@ import com.metrolist.shared.ui.screens.libraryAutoPlaylists
 import com.metrolist.shared.ui.screens.libraryContentText
 import com.metrolist.shared.ui.screens.rememberLibrarySearchScrollState
 import com.metrolist.shared.ui.theme.MdSpacing
+import com.metrolist.shared.ui.theme.adaptiveButtonShapes
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
@@ -436,7 +437,7 @@ fun LibraryScreen(
             FilledTonalButton(
                 onClick = { showHiddenItems = true },
                 modifier = Modifier.align(Alignment.BottomStart).padding(16.dp),
-                shapes = ButtonDefaults.shapes(),
+                shapes = adaptiveButtonShapes(),
             ) {
                 Text(stringResource(Res.string.hidden_items_count, hiddenItems.size))
             }
@@ -457,7 +458,7 @@ fun LibraryScreen(
                                     HiddenLibraryItems.restore(item.key)
                                     if (hiddenItems.size == 1) showHiddenItems = false
                                 },
-                                shapes = ButtonDefaults.shapes(),
+                                shapes = adaptiveButtonShapes(),
                             ) { Text(stringResource(Res.string.restore)) }
                         }
                     }
@@ -466,7 +467,7 @@ fun LibraryScreen(
             confirmButton = {
                 TextButton(
                     onClick = { showHiddenItems = false },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = adaptiveButtonShapes(),
                 ) { Text(stringResource(Res.string.close)) }
             },
         )
@@ -541,7 +542,7 @@ fun LibraryScreen(
                     enabled = !deleteConfirmation.isSubmitting(request),
                     onClick = { deleteConfirmation.confirm(request, LibraryContentState::deletePlaylist) },
                     colors = ButtonDefaults.buttonColors(containerColor = colorScheme.error),
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = adaptiveButtonShapes(),
                 ) {
                     Text(stringResource(if (deletesPlaylist) Res.string.delete else Res.string.remove_from_library))
                 }
@@ -550,7 +551,7 @@ fun LibraryScreen(
                 TextButton(
                     onClick = { deleteConfirmation.dismiss(request) },
                     modifier = Modifier.focusRequester(cancelFocusRequester),
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = adaptiveButtonShapes(),
                 ) { Text(stringResource(Res.string.cancel)) }
             },
         )
@@ -615,10 +616,10 @@ internal fun PlaylistNameDialog(
             )
         },
         confirmButton = {
-            TextButton(enabled = !isSaving && value.isNotBlank(), onClick = onConfirm, shapes = ButtonDefaults.shapes()) {
+            TextButton(enabled = !isSaving && value.isNotBlank(), onClick = onConfirm, shapes = adaptiveButtonShapes()) {
                 Text(confirmActionLabel)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss, shapes = adaptiveButtonShapes()) { Text(stringResource(Res.string.cancel)) } },
     )
 }

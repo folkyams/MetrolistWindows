@@ -59,6 +59,7 @@ import com.metrolist.shared.ui.navigation.acceptsInput
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -200,7 +201,7 @@ private fun DeviceConnectPanelSurface(
                 .fillMaxHeight()
                 .padding(start = 8.dp)
                 .semantics { paneTitle = deviceConnectPaneTitle },
-        shape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp),
+        shape = scaledRoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 2.dp,

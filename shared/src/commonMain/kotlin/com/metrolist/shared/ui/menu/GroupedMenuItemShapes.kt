@@ -6,6 +6,7 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.MenuItemShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Shape
+import com.metrolist.shared.ui.theme.scaledWithSharpness
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -17,7 +18,10 @@ fun groupedMenuItemShapes(
 ): MenuItemShapes {
     val shapes = MenuDefaults.itemShape(index, count)
     val group = MenuDefaults.groupShape(groupIndex, groupCount).shape
-    return shapes.copy(shape = matchMenuGroupCorners(shapes.shape, group, index, count))
+    return shapes.copy(
+        shape = matchMenuGroupCorners(shapes.shape, group, index, count).scaledWithSharpness(),
+        selectedShape = shapes.selectedShape.scaledWithSharpness(),
+    )
 }
 
 internal fun matchMenuGroupCorners(

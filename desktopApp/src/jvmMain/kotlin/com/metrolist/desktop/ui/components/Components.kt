@@ -41,6 +41,7 @@ import com.metrolist.shared.constants.ThumbnailCornerRadius
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.ThemeColorExtractor
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.utils.ArtworkBlurStyle
 import com.metrolist.shared.ui.utils.cachedArtworkBlur
 import com.metrolist.shared.utils.artworkColors
@@ -113,7 +114,7 @@ internal fun UpdateArtworkTheme() {
 internal fun AsyncImage(
     url: String,
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(ThumbnailCornerRadius),
+    shape: Shape = scaledRoundedCornerShape(ThumbnailCornerRadius),
     contentScale: ContentScale = ContentScale.Crop,
     alignment: Alignment = Alignment.Center,
     maxDecodeWidth: Int? = null,

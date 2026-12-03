@@ -117,6 +117,7 @@ import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.prefersHorizontalShelves
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -770,7 +771,7 @@ private fun HomeCarouselShelf(
                 Modifier
                     .fillMaxWidth()
                     .padding(horizontal = if (isWide) 24.dp else 16.dp)
-                    .clip(RoundedCornerShape(CarouselItemCornerRadius))
+                    .clip(scaledRoundedCornerShape(CarouselItemCornerRadius))
                     .carouselScroll(state, carouselFling),
         ) { index ->
             val item = shelf.items[index]
@@ -1111,7 +1112,7 @@ private fun MoodsItem(
         title = item.title,
         onClick = { if (isItemEnabled(item)) onItemClick(item) },
         shape =
-            RoundedCornerShape(
+            scaledRoundedCornerShape(
                 topStart = if (index == 0) 12.dp else 5.dp,
                 topEnd = if (index == (count - 1) / 4 * 4) 12.dp else 5.dp,
                 bottomStart = if (index == minOf(3, count - 1)) 12.dp else 5.dp,

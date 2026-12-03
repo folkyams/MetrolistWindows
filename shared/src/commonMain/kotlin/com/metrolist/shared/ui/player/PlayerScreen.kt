@@ -252,6 +252,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -641,7 +642,7 @@ internal fun Modifier.artworkSeekGestures(
     onSeek: (Long) -> Unit,
 ): Modifier {
     if (!seekEnabled && onTap != null) {
-        return focusOutline(RoundedCornerShape(PlayerArtworkCornerRadius)).clickable(
+        return focusOutline(scaledRoundedCornerShape(PlayerArtworkCornerRadius)).clickable(
             interactionSource = null,
             indication = null,
             onClickLabel = tapLabel,
@@ -655,7 +656,7 @@ internal fun Modifier.artworkSeekGestures(
     var skipMultiplier by remember { mutableStateOf(1) }
     var lastTapMark by remember { mutableStateOf<TimeMark?>(null) }
     return this
-        .focusOutline(RoundedCornerShape(PlayerArtworkCornerRadius))
+        .focusOutline(scaledRoundedCornerShape(PlayerArtworkCornerRadius))
         .semantics {
             if (onTap != null) {
                 role = Role.Button
@@ -1201,7 +1202,7 @@ fun PlayerScreen(
             }
         }
 
-    val albumArtShape = RoundedCornerShape(PlayerArtworkCornerRadius)
+    val albumArtShape = scaledRoundedCornerShape(PlayerArtworkCornerRadius)
     val smallAlbumArtShape = if (isTv) albumArtShape else ComponentShapes.SmallThumbnailShape
     val albumArtBoundsTransform =
         remember(allowArtworkExpansion) {

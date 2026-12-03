@@ -3,12 +3,19 @@
 package com.metrolist.shared.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -23,6 +30,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,10 +52,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
@@ -54,6 +65,7 @@ import com.metrolist.shared.generated.resources.add_a_song
 import com.metrolist.shared.generated.resources.add_to_playlist
 import com.metrolist.shared.generated.resources.n_hidden_song
 import com.metrolist.shared.generated.resources.partial_song_count
+import com.metrolist.shared.generated.resources.playlist
 import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.generated.resources.song_count_with_hidden
 import com.metrolist.shared.model.PlaylistItem
@@ -73,9 +85,19 @@ import com.metrolist.shared.ui.components.InlineSearchRow
 import com.metrolist.shared.ui.components.LazyListScrollbar
 import com.metrolist.shared.ui.components.PlaylistHeader
 import com.metrolist.shared.ui.components.PlaylistHeaderActions
+import com.metrolist.shared.ui.components.PlaylistHeaderArtwork
 import com.metrolist.shared.ui.components.ReorderMenu
 import com.metrolist.shared.ui.components.ScrollingAddButton
 import com.metrolist.shared.ui.components.SongListItem
+import com.metrolist.shared.ui.components.SpotubeCollectionHeroHeader
+import com.metrolist.shared.ui.components.SpotubeContentMaxWidth
+import com.metrolist.shared.ui.components.SpotubeHeaderActionRow
+import com.metrolist.shared.ui.components.SpotubeHeroBackdropGradient
+import com.metrolist.shared.ui.components.SpotubeHorizontalPadding
+import com.metrolist.shared.ui.components.SpotubeTrackRow
+import com.metrolist.shared.ui.components.SpotubeTrackTableHeader
+import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.mediumCollectionArtworkSize
 import com.metrolist.shared.ui.components.rememberItemPlayback
 import com.metrolist.shared.ui.components.rememberScrollingFabState
@@ -91,10 +113,12 @@ import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.rememberHingeSplitState
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.ui.tv.TvReorderScrollTarget
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
+import com.metrolist.shared.utils.highResolutionArtworkUrl
 import com.metrolist.shared.utils.isDesktop
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -162,6 +186,7 @@ fun PlaylistContent(
     suggestionFooter: (@Composable () -> Unit)? = null,
     downloadedSongIds: Set<String> = emptySet(),
     onArtistClick: ((String) -> Unit)? = null,
+    onAlbumClick: ((String) -> Unit)? = null,
     header: @Composable (() -> Unit)? = null,
     orderControls: @Composable (() -> Unit)? = null,
     aboveOrderControls: @Composable (() -> Unit)? = null,
@@ -289,7 +314,17 @@ fun PlaylistContent(
         derivedStateOf { activeListState.firstVisibleItemIndex > headerIndex || titleBottom <= listTop }
     }
 
-    Box(modifier.fillMaxSize()) {
+    val heroArtworkUrl =
+        remember(headerPlaylist, previewThumbnail) {
+            headerPlaylist?.customThumbnail?.takeIf(String::isNotBlank)
+                ?: headerPlaylist?.thumbnail?.takeIf(String::isNotBlank)?.let(::highResolutionArtworkUrl)
+                ?: previewThumbnail
+        }
+
+    SpotubeHeroBackdropGradient(
+        artworkUrl = heroArtworkUrl.takeIf { isDesktop },
+        modifier = modifier.fillMaxSize(),
+    ) {
         // The header row shows its own title, so the top bar hides the collapsed one beside it.
         var twoPane by remember { mutableStateOf(false) }
         val hingeSplit = rememberHingeSplitState()
@@ -319,7 +354,7 @@ fun PlaylistContent(
             selectionControls = selectionControls.takeIf { selectionActive },
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize().then(hingeSplit.modifier), contentAlignment = Alignment.TopCenter) {
-                val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED || hingeSplit.splitsPanes
+                val isWide = !isDesktop && (maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED || hingeSplit.splitsPanes)
                 SideEffect { twoPane = isWide }
                 val isMedium = maxWidth.widthBreakpoint == AdaptiveWidthBreakpoint.MEDIUM
                 val updateSearchQuery: (String) -> Unit = { newQuery ->
@@ -396,7 +431,332 @@ fun PlaylistContent(
                     }
                 }
 
-                if (isWide) {
+                if (isDesktop) {
+                    val isCompactSpotube = maxWidth < 620.dp
+                    val heroArtworkSize = if (maxWidth >= 900.dp) 212.dp else 176.dp
+                    val spotubeWidthModifier = Modifier.widthIn(max = SpotubeContentMaxWidth).fillMaxWidth()
+                    val showAlbumCol = maxWidth >= 760.dp && displayedSongs.any { it.album != null }
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        DragScrollableColumn(
+                            state = activeListState,
+                            // Detaching a desktop scroll handler also cancels its child reorder gesture.
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .onGloballyPositioned { listTop = it.positionInWindow().y }
+                                    .desktopArrowScroll(
+                                        activeListState,
+                                        enabled = reorderableState?.isAnyItemDragging != true,
+                                    ),
+                            contentPadding = contentPadding,
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            if (header != null) {
+                                item(key = "custom_header") {
+                                    Box(spotubeWidthModifier.padding(horizontal = SpotubeHorizontalPadding)) {
+                                        header()
+                                    }
+                                }
+                            }
+
+                            item(key = "header") {
+                                Box(spotubeWidthModifier) {
+                                    if (loadingHeader != null) {
+                                        loadingHeader()
+                                    } else {
+                                        val metadataVisible = remember(headerPlaylist?.id) { MutableTransitionState(false) }
+                                        metadataVisible.targetState = songCountLabel.isNotBlank()
+                                        val description = headerPlaylist?.description
+                                        val descriptionVisible = remember(headerPlaylist?.id) { MutableTransitionState(false) }
+                                        descriptionVisible.targetState = !description.isNullOrBlank()
+                                        SpotubeCollectionHeroHeader(
+                                            eyebrow = stringResource(Res.string.playlist),
+                                            title = headerPlaylist?.title.orEmpty(),
+                                            playlistId = headerPlaylist?.id,
+                                            expandableTitle = true,
+                                            onEdit = onEdit,
+                                            isCompactWidth = isCompactSpotube,
+                                            artworkSize = heroArtworkSize,
+                                            modifier = Modifier.onSecondaryClick(onMoreOptions),
+                                            titleModifier =
+                                                Modifier.onGloballyPositioned {
+                                                    titleBottom = it.positionInWindow().y + it.size.height
+                                                },
+                                            artwork = { artworkModifier, _ ->
+                                                PlaylistHeaderArtwork(
+                                                    playlist = headerPlaylist,
+                                                    cover = cover ?: headerPlaylist?.let(::libraryCover),
+                                                    previewThumbnail = previewThumbnail,
+                                                    fallbackIcon = fallbackIcon,
+                                                    modifier = artworkModifier,
+                                                )
+                                            },
+                                            subtitleContent = {
+                                                Column(
+                                                    modifier = Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                                                ) {
+                                                    headerPlaylist?.author?.takeIf(String::isNotBlank)?.let { author ->
+                                                        val authorId = headerPlaylist.authorId
+                                                        val clickable =
+                                                            if (authorId != null && onArtistClick != null) {
+                                                                Modifier.clickable(role = Role.Button) { onArtistClick(authorId) }
+                                                            } else {
+                                                                Modifier
+                                                            }
+                                                        Row(
+                                                            modifier = clickable,
+                                                            verticalAlignment = Alignment.CenterVertically,
+                                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                        ) {
+                                                            headerPlaylist.authorThumbnail?.let { thumbnail ->
+                                                                AsyncImage(
+                                                                    url = thumbnail,
+                                                                    modifier = Modifier.size(24.dp).clip(CircleShape),
+                                                                )
+                                                            }
+                                                            Text(
+                                                                text = author,
+                                                                style = MaterialTheme.typography.titleMedium,
+                                                                color = MaterialTheme.colorScheme.primary,
+                                                                maxLines = 1,
+                                                                overflow = TextOverflow.Ellipsis,
+                                                            )
+                                                        }
+                                                        Spacer(Modifier.height(4.dp))
+                                                    }
+                                                    AnimatedVisibility(
+                                                        visibleState = metadataVisible,
+                                                        enter =
+                                                            expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                                                                fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                                                        exit =
+                                                            shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                                                                fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+                                                    ) {
+                                                        Text(
+                                                            text = songCountLabel,
+                                                            style = MaterialTheme.typography.bodyMedium,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        )
+                                                    }
+                                                    AnimatedVisibility(
+                                                        visibleState = descriptionVisible,
+                                                        enter =
+                                                            expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                                                                fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                                                        exit =
+                                                            shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) +
+                                                                fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
+                                                    ) {
+                                                        Column {
+                                                            Spacer(Modifier.height(8.dp))
+                                                            SelectionContainer(modifier = Modifier.retainPlaybackKeyFocus()) {
+                                                                Text(
+                                                                    description.orEmpty(),
+                                                                    style = MaterialTheme.typography.bodyMedium,
+                                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                )
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            actions =
+                                                if (showPlayback || onAddToLibrary != null) {
+                                                    {
+                                                        SpotubeHeaderActionRow(
+                                                            onPlayAll = onPlayAll,
+                                                            onShuffle = onShuffle,
+                                                            playLabel = text.play,
+                                                            shuffleLabel = text.shuffle,
+                                                            showPlayback = showPlayback,
+                                                            isFavorite = isFavorite,
+                                                            onFavorite = onAddToLibrary,
+                                                        )
+                                                    }
+                                                } else {
+                                                    null
+                                                },
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (loadingHeader == null &&
+                                (orderControls != null || aboveOrderControls != null || searchEnabled || isSearchOpen)
+                            ) {
+                                item(key = "order_controls") {
+                                    Box(spotubeWidthModifier.padding(horizontal = SpotubeHorizontalPadding)) {
+                                        InlineSearchRow(
+                                            onSearchToggle = toggleSearch.takeIf { searchEnabled && !reorderMode && searchOpen == null },
+                                            isSearchOpen = isSearchOpen,
+                                            query = effectiveQuery,
+                                            onQueryChange = updateSearchQuery,
+                                            onClose = toggleSearch,
+                                            orderControls = orderControls,
+                                            aboveOrderControls = aboveOrderControls,
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (displayedSongs.isEmpty() && effectiveQuery.isNotBlank() && paginationContent == null) {
+                                item(key = "search_no_results") {
+                                    Box(spotubeWidthModifier.padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = stringResource(Res.string.search_no_results),
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            } else if (displayedSongs.isEmpty() && emptyContent != null) {
+                                item(key = "empty") {
+                                    Box(spotubeWidthModifier, contentAlignment = Alignment.Center) {
+                                        emptyContent()
+                                    }
+                                }
+                            }
+
+                            if (displayedSongs.isNotEmpty()) {
+                                item(key = "table_header") {
+                                    Box(spotubeWidthModifier) {
+                                        SpotubeTrackTableHeader(showAlbumColumn = showAlbumCol)
+                                    }
+                                }
+                                itemsIndexed(displayedSongs, key = {
+                                    index,
+                                    _,
+                                    ->
+                                    songKeys[index]
+                                }, contentType = { _, _ -> "song" }) { index, song ->
+                                    Box(spotubeWidthModifier.padding(horizontal = SpotubeHorizontalPadding)) {
+                                        PlaylistSongItemRow(
+                                            song = song,
+                                            index = index,
+                                            count = displayedSongs.size,
+                                            sourceIndex = displayedIndices?.get(index) ?: index,
+                                            itemKey = songKeys[index],
+                                            currentSongId = currentSongIdState,
+                                            currentQueueItemId = currentQueueItemIdState,
+                                            preferQueueItemId = preferQueueItemIdState,
+                                            currentSongOccurrenceKey = currentSongOccurrenceKeyState,
+                                            isPlaying = isPlayingState,
+                                            isDownloaded = song.id in downloadedSongIds,
+                                            onTrackClick = onTrackClick,
+                                            onTrackMenuClick = onTrackMenuClick,
+                                            onTrackLongClick = onTrackLongClick,
+                                            onArtistClick = onArtistClick,
+                                            onAlbumClick = onAlbumClick,
+                                            trackContainer = trackContainer,
+                                            trackTrailingContent = trackTrailingContent,
+                                            reorderableState = reorderableState.takeIf { reorderMode },
+                                            onReorderDragStarted = onReorderDragStarted,
+                                            onMove = moveAndCommit,
+                                            isSelected = isTrackSelected(song),
+                                            spotubeRow = true,
+                                            showAlbumColumn = showAlbumCol,
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (paginationContent != null) {
+                                item(key = "pagination") {
+                                    Box(spotubeWidthModifier.padding(horizontal = SpotubeHorizontalPadding)) {
+                                        paginationContent()
+                                    }
+                                }
+                            }
+                            if (effectiveSuggestions.isNotEmpty() || (suggestionFooter != null && effectiveQuery.isBlank())) {
+                                item(key = "suggestions_title") {
+                                    Box(spotubeWidthModifier) {
+                                        Text(
+                                            text = text.suggestions,
+                                            style = MaterialTheme.typography.titleLargeEmphasized,
+                                            modifier = Modifier.padding(horizontal = SpotubeHorizontalPadding, vertical = 16.dp),
+                                        )
+                                    }
+                                }
+
+                                itemsIndexed(
+                                    effectiveSuggestions,
+                                    key = { index, song -> "suggestion_${song.id}_$index" },
+                                    contentType = { _, _ -> "suggestion" },
+                                ) { index, song ->
+                                    val playback by
+                                        rememberItemPlayback(
+                                            itemId = song.id,
+                                            currentSongId = currentSongIdState,
+                                            isPlaying = isPlayingState,
+                                            currentQueueItemId = currentQueueItemIdState,
+                                            preferQueueItemId = preferQueueItemIdState,
+                                        )
+                                    val offset = displayedSongs.size
+                                    Box(spotubeWidthModifier.padding(horizontal = SpotubeHorizontalPadding)) {
+                                        trackContainer(song, true) {
+                                            SpotubeTrackRow(
+                                                song = song,
+                                                index = offset + index,
+                                                isCurrent = playback.isCurrent,
+                                                isPlaying = playback.isPlaying,
+                                                isDownloaded = song.id in downloadedSongIds,
+                                                onClick = { onTrackClick(song, offset + index) },
+                                                onShowMenu =
+                                                    if (onAddSuggestion != null) {
+                                                        ({})
+                                                    } else {
+                                                        ({ onTrackMenuClick(song, offset + index) })
+                                                    },
+                                                longClickEnabled = onAddSuggestion == null,
+                                                onArtistClick = onArtistClick,
+                                                onAlbumClick = onAlbumClick,
+                                                showThumbnail = true,
+                                                showAlbumColumn = showAlbumCol,
+                                                showInlineAlbum = true,
+                                                clickableMetadata = true,
+                                                trailingContent =
+                                                    onAddSuggestion?.let { add ->
+                                                        {
+                                                            IconButton(
+                                                                onClick = { add(song) },
+                                                                enabled = !isAddingSuggestion && !song.isUnavailable,
+                                                                shapes = IconButtonDefaults.shapes(),
+                                                            ) {
+                                                                Icon(
+                                                                    MetrolistIcons.Default.Add,
+                                                                    contentDescription = stringResource(Res.string.add_to_playlist),
+                                                                    modifier = Modifier.size(20.dp),
+                                                                )
+                                                            }
+                                                        }
+                                                    },
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            suggestionFooter?.takeIf { effectiveQuery.isBlank() }?.let { footer ->
+                                item(key = "suggestions_footer") {
+                                    Box(
+                                        spotubeWidthModifier.padding(horizontal = SpotubeHorizontalPadding),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        footer()
+                                    }
+                                }
+                            }
+
+                            item {
+                                Spacer(if (isSearchOpen) Modifier.fillParentMaxHeight() else Modifier.height(32.dp))
+                            }
+                        }
+                        LazyListScrollbar(
+                            state = activeListState,
+                            modifier = Modifier.align(Alignment.CenterEnd).padding(contentPadding),
+                        )
+                    }
+                } else if (isWide) {
                     Box(
                         modifier =
                             Modifier
@@ -843,6 +1203,10 @@ private fun LazyItemScope.PlaylistSongItem(
     onMoveDown: (() -> Unit)?,
     onMoveToTop: (() -> Unit)? = null,
     onMoveToBottom: (() -> Unit)? = null,
+    spotubeIndex: Int? = null,
+    showAlbumColumn: Boolean = false,
+    onAlbumClick: ((String) -> Unit)? = null,
+    isSelected: Boolean = false,
 ) {
     val playback by
         rememberItemPlayback(
@@ -855,23 +1219,54 @@ private fun LazyItemScope.PlaylistSongItem(
             currentOccurrenceKey = currentSongOccurrenceKey,
         )
     val haptics = rememberMetrolistHaptics()
-    if (reorderableState == null) {
-        container {
-            SongListItem(
-                song = song,
-                index = null,
-                isCurrent = playback.isCurrent,
-                isPlaying = playback.isPlaying,
-                isDownloaded = isDownloaded,
-                onClick = onClick,
-                onShowMenu = onShowMenu,
-                onLongClick = onLongClick,
-                onArtistClick = onArtistClick,
-                trailingContent = trailingContent,
-                showThumbnail = true,
-                clickableMetadata = isDesktop,
-            )
+    val itemRow: @Composable (Modifier, (() -> Unit)?, Boolean, (@Composable () -> Unit)?) -> Unit =
+        { rowModifier, rowLongClick, rowLongClickEnabled, leading ->
+            container {
+                if (spotubeIndex != null) {
+                    SpotubeTrackRow(
+                        song = song,
+                        index = spotubeIndex,
+                        isCurrent = playback.isCurrent,
+                        isPlaying = playback.isPlaying,
+                        isSelected = isSelected,
+                        isDownloaded = isDownloaded,
+                        onClick = onClick,
+                        onShowMenu = onShowMenu,
+                        modifier = rowModifier,
+                        onLongClick = rowLongClick,
+                        onArtistClick = onArtistClick,
+                        onAlbumClick = onAlbumClick,
+                        leadingContent = leading,
+                        trailingContent = trailingContent,
+                        showThumbnail = true,
+                        showAlbumColumn = showAlbumColumn,
+                        showInlineAlbum = true,
+                        clickableMetadata = isDesktop,
+                        longClickEnabled = rowLongClickEnabled,
+                    )
+                } else {
+                    SongListItem(
+                        song = song,
+                        index = null,
+                        isCurrent = playback.isCurrent,
+                        isPlaying = playback.isPlaying,
+                        isDownloaded = isDownloaded,
+                        onClick = onClick,
+                        onShowMenu = onShowMenu,
+                        onLongClick = rowLongClick,
+                        onArtistClick = onArtistClick,
+                        trailingContent = trailingContent,
+                        modifier = rowModifier,
+                        showThumbnail = true,
+                        clickableMetadata = isDesktop,
+                        longClickEnabled = rowLongClickEnabled,
+                        leadingContent = leading,
+                    )
+                }
+            }
         }
+    if (reorderableState == null) {
+        itemRow(modifier, onLongClick, true, null)
     } else {
         val isTv = LocalIsTv.current
         val moveMenuExpanded = remember { mutableStateOf(false) }
@@ -888,39 +1283,28 @@ private fun LazyItemScope.PlaylistSongItem(
                             onReorderDragStarted()
                         },
                     )
-            container {
-                SongListItem(
-                    song = song,
-                    index = null,
-                    isCurrent = playback.isCurrent,
-                    isPlaying = playback.isPlaying,
-                    isDownloaded = isDownloaded,
-                    onClick = onClick,
-                    onShowMenu = onShowMenu,
-                    onLongClick = if (isTv) openMoveMenu else onLongClick,
-                    onArtistClick = onArtistClick,
-                    trailingContent = trailingContent,
-                    modifier =
-                        modifier.then(if (isTv) Modifier.artworkMenuActions(openMoveMenu) else Modifier).longPressDraggableHandle(
-                            enabled = !isTv,
-                            onDragStarted = { _ ->
-                                haptics.perform(HapticEvent.DRAG_START)
-                                onReorderDragStarted()
-                            },
-                        ),
-                    showThumbnail = true,
-                    clickableMetadata = isDesktop,
-                    longClickEnabled = isTv,
-                    leadingContent = {
-                        ReorderMenu(
-                            onMoveUp = onMoveUp,
-                            onMoveDown = onMoveDown,
-                            onMoveToTop = onMoveToTop,
-                            onMoveToBottom = onMoveToBottom,
-                            dragHandleModifier = if (isTv) Modifier else dragHandleModifier,
-                            expandedState = moveMenuExpanded,
-                        )
-                    },
+            val reorderModifier =
+                modifier
+                    .then(if (isTv) Modifier.artworkMenuActions(openMoveMenu) else Modifier)
+                    .longPressDraggableHandle(
+                        enabled = !isTv,
+                        onDragStarted = { _ ->
+                            haptics.perform(HapticEvent.DRAG_START)
+                            onReorderDragStarted()
+                        },
+                    )
+            itemRow(
+                reorderModifier,
+                if (isTv) openMoveMenu else onLongClick,
+                isTv,
+            ) {
+                ReorderMenu(
+                    onMoveUp = onMoveUp,
+                    onMoveDown = onMoveDown,
+                    onMoveToTop = onMoveToTop,
+                    onMoveToBottom = onMoveToBottom,
+                    dragHandleModifier = if (isTv) Modifier else dragHandleModifier,
+                    expandedState = moveMenuExpanded,
                 )
             }
         }
@@ -945,12 +1329,15 @@ private fun LazyItemScope.PlaylistSongItemRow(
     onTrackMenuClick: (SongItem, Int) -> Unit,
     onTrackLongClick: ((SongItem) -> Unit)?,
     onArtistClick: ((String) -> Unit)?,
+    onAlbumClick: ((String) -> Unit)? = null,
     trackContainer: @Composable (SongItem, Boolean, @Composable () -> Unit) -> Unit,
     trackTrailingContent: (@Composable (SongItem, Int) -> Unit)?,
     reorderableState: ReorderableLazyListState?,
     onReorderDragStarted: () -> Unit,
     onMove: (Int, Int) -> Unit,
     isSelected: Boolean,
+    spotubeRow: Boolean = false,
+    showAlbumColumn: Boolean = false,
 ) {
     val playback by
         rememberItemPlayback(
@@ -965,17 +1352,21 @@ private fun LazyItemScope.PlaylistSongItemRow(
     PlaylistSongItem(
         song = song,
         key = itemKey,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = if (spotubeRow) modifier else Modifier.fillMaxWidth(),
         container = { content ->
             trackContainer(song, reorderableState != null) {
-                GroupedListItem(
-                    index = index,
-                    count = count,
-                    modifier = modifier,
-                    isSelected = isSelected,
-                    isCurrent = playback.isCurrent,
-                    content = content,
-                )
+                if (spotubeRow) {
+                    content()
+                } else {
+                    GroupedListItem(
+                        index = index,
+                        count = count,
+                        modifier = modifier,
+                        isSelected = isSelected,
+                        isCurrent = playback.isCurrent,
+                        content = content,
+                    )
+                }
             }
         },
         currentSongId = currentSongId,
@@ -995,6 +1386,10 @@ private fun LazyItemScope.PlaylistSongItemRow(
         onMoveDown = if (index < count - 1) ({ onMove(index, index + 1) }) else null,
         onMoveToTop = if (index > 0) ({ onMove(index, 0) }) else null,
         onMoveToBottom = if (index < count - 1) ({ onMove(index, count - 1) }) else null,
+        spotubeIndex = if (spotubeRow) index else null,
+        showAlbumColumn = showAlbumColumn,
+        onAlbumClick = onAlbumClick,
+        isSelected = isSelected,
     )
 }
 

@@ -1,0 +1,261 @@
+name: Sync Upstream Backend
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: sync-upstream-backend
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync backend from MetrolistGroup/Metrolist
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Fetch upstream main and compute backend diff
+        id: diff
+        shell: bash
+        run: |
+          set -euo pipefail
+          git remote add upstream https://github.com/MetrolistGroup/Metrolist.git 2>/dev/null || \
+            git remote set-url upstream https://github.com/MetrolistGroup/Metrolist.git
+          git fetch upstream main --depth=200
+
+          upstream_head="$(git rev-parse upstream/main)"
+          last_sha=""
+          if [[ -f .github/upstream-backend-sync-sha ]]; then
+            last_sha="$(tr -d '[:space:]' < .github/upstream-backend-sync-sha)"
+          fi
+          if [[ -z "$last_sha" ]] || ! git cat-file -e "${last_sha}^{commit}" 2>/dev/null; then
+            last_sha="$(git merge-base HEAD upstream/main || true)"
+          fi
+          if [[ -z "$last_sha" ]]; then
+            echo "Could not resolve base commit for upstream diff" >&2
+            exit 1
+          fi
+
+          echo "last_sha=$last_sha" >> "$GITHUB_OUTPUT"
+          echo "upstream_head=$upstream_head" >> "$GITHUB_OUTPUT"
+
+          if [[ "$last_sha" == "$upstream_head" ]]; then
+            echo "has_updates=false" >> "$GITHUB_OUTPUT"
+            echo "has_backend_changes=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "has_updates=true" >> "$GITHUB_OUTPUT"
+          git diff --binary "$last_sha" "$upstream_head" -- \
+            'shared/src/commonMain/kotlin/com/metrolist/shared/' \
+            ':!shared/src/commonMain/kotlin/com/metrolist/shared/ui/' \
+            ':!shared/src/commonMain/kotlin/com/metrolist/shared/settings/' \
+            ':!shared/src/commonMain/kotlin/com/metrolist/shared/constants/' \
+            'shared/src/jvmSharedMain/' \
+            ':!shared/src/jvmSharedMain/kotlin/com/metrolist/shared/ui/' \
+            'shared/src/desktopMain/' \
+            ':!shared/src/desktopMain/kotlin/com/metrolist/shared/ui/' \
+            'shared/src/commonTest/' \
+            'shared/src/desktopTest/' \
+            'shared/src/jvmSharedTest/' \
+            'listenTogetherProto/' \
+            'gradle/libs.versions.toml' \
+            > "$RUNNER_TEMP/upstream-backend.patch"
+
+          upstream_itx="$(git show "${upstream_head}:gradle.properties" | sed -n 's/^innerTubeXVersion=//p' || true)"
+          local_itx="$(sed -n 's/^innerTubeXVersion=//p' gradle.properties || true)"
+          itx_changed="false"
+          if [[ -n "$upstream_itx" && "$upstream_itx" != "$local_itx" ]]; then
+            itx_changed="true"
+          fi
+          echo "upstream_itx=$upstream_itx" >> "$GITHUB_OUTPUT"
+          echo "itx_changed=$itx_changed" >> "$GITHUB_OUTPUT"
+
+          if [[ -s "$RUNNER_TEMP/upstream-backend.patch" || "$itx_changed" == "true" ]]; then
+            echo "has_backend_changes=true" >> "$GITHUB_OUTPUT"
+            git log --oneline --no-merges "${last_sha}..${upstream_head}" -- \
+              'shared/src/commonMain/kotlin/com/metrolist/shared/' \
+              ':!shared/src/commonMain/kotlin/com/metrolist/shared/ui/' \
+              ':!shared/src/commonMain/kotlin/com/metrolist/shared/settings/' \
+              ':!shared/src/commonMain/kotlin/com/metrolist/shared/constants/' \
+              'shared/src/jvmSharedMain/' \
+              ':!shared/src/jvmSharedMain/kotlin/com/metrolist/shared/ui/' \
+              'shared/src/desktopMain/' \
+              ':!shared/src/desktopMain/kotlin/com/metrolist/shared/ui/' \
+              'shared/src/commonTest/' \
+              'shared/src/desktopTest/' \
+              'shared/src/jvmSharedTest/' \
+              'listenTogetherProto/' \
+              'gradle/libs.versions.toml' \
+              'gradle.properties' \
+              | head -n 40 > "$RUNNER_TEMP/upstream-commits.txt"
+          else
+            echo "has_backend_changes=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Advance sync marker when only non-backend files changed
+        if: steps.diff.outputs.has_updates == 'true' && steps.diff.outputs.has_backend_changes == 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s\n' "${{ steps.diff.outputs.upstream_head }}" > .github/upstream-backend-sync-sha
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/upstream-backend-sync-sha
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(sync): advance upstream marker to ${{ steps.diff.outputs.upstream_head }} [skip ci]"
+            git push origin HEAD:main
+          fi
+
+      - name: Apply upstream backend patch
+        id: apply
+        if: steps.diff.outputs.has_backend_changes == 'true'
+        shell: bash
+        run: |
+          set -uo pipefail
+          apply_ok=true
+          if [[ -s "$RUNNER_TEMP/upstream-backend.patch" ]]; then
+            if ! git apply --3way "$RUNNER_TEMP/upstream-backend.patch"; then
+              apply_ok=false
+            fi
+          fi
+          if [[ "${{ steps.diff.outputs.itx_changed }}" == "true" ]]; then
+            sed -i "s/^innerTubeXVersion=.*/innerTubeXVersion=${{ steps.diff.outputs.upstream_itx }}/" gradle.properties
+          fi
+          echo "apply_ok=$apply_ok" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare desktop FFmpeg
+        if: steps.diff.outputs.has_backend_changes == 'true' && steps.apply.outputs.apply_ok == 'true'
+        uses: ./.github/actions/desktop-ffmpeg
+        with:
+          platform: linux-x86_64
+
+      - name: Install desktop runtime libraries
+        if: steps.diff.outputs.has_backend_changes == 'true' && steps.apply.outputs.apply_ok == 'true'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libasound2t64 \
+            libdrm2 \
+            libegl1 \
+            libfontconfig1 \
+            libfreetype6 \
+            libgl1 \
+            libpulse0 \
+            libva-drm2 \
+            libva2 \
+            libx11-6 \
+            libxcb-shm0
+
+      - name: Prepare CI Gradle
+        if: steps.diff.outputs.has_backend_changes == 'true' && steps.apply.outputs.apply_ok == 'true'
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: sync-upstream-backend
+          cache-read-only: 'true'
+          persist-configuration-cache: 'false'
+
+      - name: Verify desktop JVM compilation and tests
+        id: verify
+        if: steps.diff.outputs.has_backend_changes == 'true' && steps.apply.outputs.apply_ok == 'true'
+        shell: bash
+        env:
+          JAVA_TOOL_OPTIONS: -Djava.awt.headless=true
+        run: |
+          set -uo pipefail
+          ./gradlew :desktopApp:compileKotlinJvm :shared:desktopTest \
+            --no-daemon --no-configuration-cache 2>&1 | tee "$RUNNER_TEMP/verify.log"
+          status=${PIPESTATUS[0]}
+          if [[ $status -eq 0 ]]; then
+            echo "verify_ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "verify_ok=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit and push verified backend sync to main
+        if: steps.diff.outputs.has_backend_changes == 'true' && steps.apply.outputs.apply_ok == 'true' && steps.verify.outputs.verify_ok == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          upstream_head="${{ steps.diff.outputs.upstream_head }}"
+          printf '%s\n' "$upstream_head" > .github/upstream-backend-sync-sha
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No effective backend changes after apply."
+            exit 0
+          fi
+          git commit -m "chore(sync): sync upstream backend (${upstream_head:0:7})"
+          git push origin HEAD:main
+          gh workflow run windows-release.yml --ref main --repo "$GITHUB_REPOSITORY" || true
+
+      - name: Open PR when conflicts or verification errors occur
+        if: steps.diff.outputs.has_backend_changes == 'true' && (steps.apply.outputs.apply_ok != 'true' || steps.verify.outputs.verify_ok != 'true')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          upstream_head="${{ steps.diff.outputs.upstream_head }}"
+          branch="sync/upstream-backend"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          printf '%s\n' "$upstream_head" > .github/upstream-backend-sync-sha
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to propose."
+            exit 0
+          fi
+          git commit -m "chore(sync): upstream backend sync needs review (${upstream_head:0:7})"
+          git push --force-with-lease origin "HEAD:$branch"
+
+          {
+            echo "Automated backend sync from \`MetrolistGroup/Metrolist\` (\`${upstream_head:0:7}\`) requires manual review before merging to \`main\`."
+            echo
+            if [[ "${{ steps.apply.outputs.apply_ok }}" != "true" ]]; then
+              echo "- **Status**: Patch application produced conflicts."
+            else
+              echo "- **Status**: \`./gradlew :desktopApp:compileKotlinJvm :shared:desktopTest\` failed."
+            fi
+            echo
+            if [[ -s "$RUNNER_TEMP/upstream-commits.txt" ]]; then
+              echo "### Upstream commits included"
+              echo '```'
+              cat "$RUNNER_TEMP/upstream-commits.txt"
+              echo '```'
+            fi
+            if [[ -s "$RUNNER_TEMP/verify.log" ]]; then
+              echo
+              echo "### Build output (tail)"
+              echo '```'
+              tail -n 60 "$RUNNER_TEMP/verify.log"
+              echo '```'
+            fi
+          } > "$RUNNER_TEMP/pr-body.md"
+
+          existing_pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --base main --json number --jq '.[0].number // empty')"
+          if [[ -n "$existing_pr" ]]; then
+            gh pr edit "$existing_pr" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/pr-body.md"
+          else
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
+              --title "chore(sync): upstream backend sync (${upstream_head:0:7})" \
+              --body-file "$RUNNER_TEMP/pr-body.md"
+          fi

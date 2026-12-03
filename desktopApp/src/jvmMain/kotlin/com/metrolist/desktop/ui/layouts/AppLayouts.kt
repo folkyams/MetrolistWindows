@@ -116,6 +116,7 @@ import com.metrolist.shared.ui.navigation.currentAdaptiveLayout
 import com.metrolist.shared.ui.navigation.isNavigationBar
 import com.metrolist.shared.ui.navigation.navigationId
 import com.metrolist.shared.ui.navigation.screenForNavigationId
+import com.metrolist.shared.ui.theme.scaledRoundedCornerShape
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Cursor
 
@@ -134,6 +135,7 @@ private var selectedNavId by
         if (defaultOpenTabRoot(Settings.shared.desktopDefaultOpenTab()) == "LIBRARY") NavigationId.LIBRARY else NavigationId.HOME,
     )
 private var isSidebarExpanded by mutableStateOf(false)
+private var isSidebarHidden by mutableStateOf(false)
 
 private fun currentSelectedNavIndex(
     visibleItems: List<NavItem>,
@@ -192,6 +194,11 @@ private fun DesktopNavigationScaffold(
     content: @Composable (isNavigationRail: Boolean) -> Unit,
 ) {
     val isNavigationRail = !adaptiveLayout.navigationSuiteType.isNavigationBar
+    LaunchedEffect(Settings.shared.collapseSidebarCompletely) {
+        if (!Settings.shared.collapseSidebarCompletely) {
+            isSidebarHidden = false
+        }
+    }
     val allItems =
         LibraryState.sidebarNavItems.mapNotNull { item ->
             if (item.id == NavigationId.LISTEN_TOGETHER && !Settings.shared.listenTogetherEnabled) return@mapNotNull null
@@ -246,11 +253,18 @@ private fun DesktopNavigationScaffold(
         isSidebarExpanded = isSidebarExpanded || LibraryState.isEditingSidebar,
         isSidebarExpandable = true,
         onToggleSidebar = {
-            if (LibraryState.isEditingSidebar) {
-                LibraryState.isEditingSidebar = false
+            if (Settings.shared.collapseSidebarCompletely && !LibraryState.isEditingSidebar) {
+                isSidebarExpanded = false
+                isSidebarHidden = true
+            } else {
+                if (LibraryState.isEditingSidebar) {
+                    LibraryState.isEditingSidebar = false
+                }
+                isSidebarExpanded = !isSidebarExpanded
             }
-            isSidebarExpanded = !isSidebarExpanded
         },
+        isSidebarHidden = isSidebarHidden && Settings.shared.collapseSidebarCompletely && !LibraryState.isEditingSidebar,
+        onShowSidebar = { isSidebarHidden = false },
         navigationHeader = { type ->
             if (type == NavigationSuiteType.WideNavigationRailExpanded) {
                 Row(
@@ -675,7 +689,7 @@ private fun StandardContentSurface(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = scaledRoundedCornerShape(16.dp),
         color = colorScheme.surface,
     ) {
         Box(modifier = Modifier.fillMaxSize()) {

@@ -66,6 +66,7 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.settingsPageSubtitle
+import com.metrolist.shared.ui.theme.adaptiveButtonShapes
 import com.metrolist.shared.ui.update.GitHubMarkdown
 import com.metrolist.shared.ui.update.UpdateInfo
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
@@ -161,7 +162,7 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
                 if (UiState.isDownloadingUpdate && !UiState.updateManagerStarted) {
                     TextButton(
                         onClick = AppState::cancelUpdateDownload,
-                        shapes = ButtonDefaults.shapes(),
+                        shapes = adaptiveButtonShapes(),
                     ) { Text(stringResource(Res.string.cancel)) }
                 }
             }
@@ -255,13 +256,13 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
             confirmButton = {
                 TextButton(
                     onClick = { expandedRelease = null },
-                    shapes = ButtonDefaults.shapes(),
+                    shapes = adaptiveButtonShapes(),
                 ) { Text(stringResource(Res.string.close)) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     AppState.openUpdateRelease(release)
-                }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.action_download)) }
+                }, shapes = adaptiveButtonShapes()) { Text(stringResource(Res.string.action_download)) }
             },
         )
     }

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.theme.scaledCornerDp
 
 fun CornerBasedShape.top(): CornerBasedShape = copy(bottomStart = CornerSize(0.dp), bottomEnd = CornerSize(0.dp))
 
@@ -41,8 +42,10 @@ fun segmentedGroupShape(
     inner: Dp = 5.dp,
 ): Shape {
     val spec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
-    val top by animateDpAsState(if (isFirst || pressed) outer else inner, spec, label = "segmentTop")
-    val bottom by animateDpAsState(if (isLast || pressed) outer else inner, spec, label = "segmentBottom")
+    val scaledOuter = scaledCornerDp(outer)
+    val scaledInner = scaledCornerDp(inner)
+    val top by animateDpAsState(if (isFirst || pressed) scaledOuter else scaledInner, spec, label = "segmentTop")
+    val bottom by animateDpAsState(if (isLast || pressed) scaledOuter else scaledInner, spec, label = "segmentBottom")
     return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 }
 
